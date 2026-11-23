@@ -17,7 +17,7 @@
 -- -----------------------------------------------------------------------------
 -- 1. LOW-1 — Remove anon reachability of the admin-only storage-path enumerator
 -- -----------------------------------------------------------------------------
-revoke execute on function public.get_commission_storage_paths(uuid) from anon;
+revoke execute on function public.get_commission_storage_paths(uuid) from public, anon;
 -- (authenticated keeps execute; the internal is_artist_admin() guard is unchanged)
 grant execute on function public.get_commission_storage_paths(uuid) to authenticated;
 
@@ -88,5 +88,6 @@ begin
 end;
 $$;
 
-revoke execute on function public.submit_client_review(uuid, jsonb) from anon;
+-- Must revoke from PUBLIC too: a PUBLIC grant still lets anon execute after `revoke ... from anon`.
+revoke execute on function public.submit_client_review(uuid, jsonb) from public, anon;
 grant execute on function public.submit_client_review(uuid, jsonb) to authenticated;
