@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { ArrowUpRight, Check, Sparkles } from 'lucide-react';
+import { ArrowUpRight, Check } from 'lucide-react';
 import { PORTFOLIO } from '@/data/artist';
 import { useStudio } from '@/context/StudioContext';
 import { ACCENT_CLASSES, TIER_ACCENT, cn } from '@/lib/utils';
@@ -40,9 +40,9 @@ export function PricingCards() {
   return (
     <section id="pricing" className="mt-16 scroll-mt-20 sm:mt-24">
       <SectionHeading
-        eyebrow="Commission Tiers"
-        title="Simple, transparent pricing"
-        subtitle="Tap any tier card to open the live USD/PHP price calculator and preview examples in that style."
+        eyebrow="Prices"
+        title="Pick a style, see the price"
+        subtitle="Prices are per character. Tap a style to add extras and see your total in USD or PHP."
       />
 
       {/* Responsive grid: 1 col on small phones, 2 cols on sm, 3 on md, 5 on xl — equal-height cards */}
@@ -93,7 +93,7 @@ export function PricingCards() {
                           isHighlighted ? 'opacity-100 animate-pulse' : 'opacity-0 pointer-events-none select-none',
                         )}
                       >
-                        ✦ Spotlight
+                        Most requested
                       </span>
                     </div>
                     <div className="mt-1 flex flex-wrap items-baseline gap-1.5">
@@ -131,8 +131,8 @@ export function PricingCards() {
                         : 'bg-ink text-white group-hover:bg-coral',
                     )}
                   >
-                    <Sparkles className="size-3.5 shrink-0" />
-                    <span>Commission Style</span>
+                    
+                    <span>Request this style</span>
                     <ArrowUpRight className="size-4 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                   </span>
                 </div>
@@ -150,7 +150,7 @@ export function PricingCards() {
               <p className="font-display text-lg font-semibold text-ink">{a.label}</p>
               <p className="text-xs text-ink-mute">{a.note}</p>
             </div>
-            <span className="rounded-full bg-mustard-soft px-3 py-1 font-display text-base font-semibold text-[#b9800f]">
+            <span className="rounded-full bg-mustard-soft px-3 py-1 font-display text-base font-semibold text-mustard-ink">
               {a.value}
             </span>
           </div>

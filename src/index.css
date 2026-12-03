@@ -1,32 +1,35 @@
 @import 'tailwindcss';
 
 /*
- * Design language: light, airy & flat (inspired by nicolearoberts.com) —
- * warm cream canvas, ink text, generous whitespace, 24/40px radii, hairline
- * borders, no heavy shadows. Accent palette is sampled from the Meru Art logo.
+ * Design language: "sketchbook & marker".
+ * Cool lavender sketch-paper canvas, the logo's deep indigo as ink, and a
+ * marker-rose primary accent (the colour of a highlighter swipe). Secondary
+ * marker colours (mustard, violet, teal) stay as tier / status accents only.
+ * Token names are kept stable so every component inherits the new palette.
  */
 @theme {
-  --font-sans: 'Rubik', ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'Afacad', 'Rubik', ui-sans-serif, sans-serif;
+  --font-sans: 'Nunito', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque', 'Nunito', ui-sans-serif, sans-serif;
 
-  --color-canvas: #fffaf3; /* page background */
+  --color-canvas: #f6f5fb; /* sketch paper — page background */
   --color-paper: #ffffff; /* cards */
-  --color-cream: #fdf3e3; /* warm tint */
-  --color-line: #efe7da; /* hairline borders */
+  --color-cream: #eeebf8; /* lavender wash — hover / tinted panels */
+  --color-line: #e2ddf0; /* pencil hairlines */
 
-  --color-ink: #1f1640; /* logo indigo — headings */
-  --color-ink-soft: #4f4865; /* body text */
-  --color-ink-mute: #8a8398; /* captions */
+  --color-ink: #1e1a3a; /* logo indigo — headings, primary buttons */
+  --color-ink-soft: #4a4566; /* body text */
+  --color-ink-mute: #7d7896; /* captions (AA on canvas) */
 
-  --color-coral: #ef6f62;
-  --color-coral-soft: #fde8e4;
-  --color-peach: #f7b78a;
-  --color-mustard: #f4b13f;
-  --color-mustard-soft: #fdf1d8;
-  --color-lilac: #b98ad6;
-  --color-lilac-soft: #f3eafa;
-  --color-teal: #1f9f98;
-  --color-teal-soft: #e5f5f3;
+  --color-coral: #d9426f; /* marker rose — primary accent */
+  --color-coral-soft: #fce7ee;
+  --color-peach: #f0956a;
+  --color-mustard: #f0a62e;
+  --color-mustard-soft: #fef2da;
+  --color-mustard-ink: #8f6106; /* readable mustard text */
+  --color-lilac: #7a5ad8; /* marker violet */
+  --color-lilac-soft: #eee9fd;
+  --color-teal: #0d8a82;
+  --color-teal-soft: #dff3f1;
 
   --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
 
@@ -65,11 +68,13 @@
   }
   body {
     @apply overflow-x-hidden bg-canvas font-sans text-ink-soft antialiased;
-    font-size: 15px;
+    font-size: 15.5px;
+    line-height: 1.6;
   }
   h1, h2, h3, h4 {
     @apply font-display text-ink;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.025em;
+    font-variation-settings: 'opsz' 48;
   }
   ::selection {
     @apply bg-coral/25 text-ink;
@@ -91,7 +96,24 @@
 }
 
 @utility eyebrow {
-  @apply font-sans text-xs font-medium tracking-[0.18em] text-coral uppercase;
+  @apply font-sans text-sm font-bold text-coral;
+}
+
+/* Marker-highlighter swipe behind a phrase (hero signature moment) */
+@utility marker {
+  background-image: linear-gradient(
+    100deg,
+    transparent 0.4em,
+    color-mix(in oklab, var(--color-coral) 26%, transparent) 0.5em,
+    color-mix(in oklab, var(--color-coral) 22%, transparent) calc(100% - 0.4em),
+    transparent calc(100% - 0.3em)
+  );
+  background-repeat: no-repeat;
+  background-size: 100% 0.62em;
+  background-position: 0 88%;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  padding-inline: 0.12em;
 }
 
 /* Fade the edges of marquee tracks */

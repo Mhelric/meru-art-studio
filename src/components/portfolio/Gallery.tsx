@@ -1,5 +1,5 @@
 import { AnimatePresence, LayoutGroup, motion } from 'framer-motion';
-import { ArrowUpRight, Sparkles } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { useMemo } from 'react';
 import { PORTFOLIO, TIERS } from '@/data/artist';
 import { useStudio } from '@/context/StudioContext';
@@ -10,7 +10,7 @@ import { EASE } from '@/components/ui/Reveal';
 import { ArtImage } from './ArtImage';
 
 const FILTERS: { id: GalleryFilter; label: string }[] = [
-  { id: 'all', label: 'All Work' },
+  { id: 'all', label: 'All' },
   ...TIERS.map((t) => ({ id: t.id, label: t.filterLabel })),
 ];
 
@@ -33,9 +33,9 @@ export function Gallery() {
     <section id="gallery" className="pt-6 sm:pt-10">
       <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end md:gap-6">
         <SectionHeading
-          eyebrow="Selected Works"
-          title="Browse my recent illustrations & graphics"
-          subtitle="Tap any piece to inspect full resolution, or tap its price pill to commission that style."
+          eyebrow="Gallery"
+          title="Recent illustrations & graphics"
+          subtitle="Tap a piece to see it full size. Tap its price to request that style."
         />
 
         {/* Filter pills — horizontal swipeable strip on mobile, wrap on desktop */}
@@ -104,33 +104,24 @@ export function Gallery() {
                     </span>
                   </button>
 
-                  <div className="flex flex-col gap-1.5 px-1.5 pt-2 pb-1 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-2 sm:pt-3">
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-1">
-                        <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium sm:px-2.5 sm:text-[11px] ${accent.soft} ${accent.text}`}>
-                          <span className={`size-1.5 rounded-full ${accent.dot}`} />
-                          {tier.label}
-                        </span>
-                        {item.tags.slice(0, 1).map((t) => (
-                          <span key={t} className="hidden text-xs text-ink-mute sm:inline">
-                            · {t}
-                          </span>
-                        ))}
-                      </div>
-                      <h3 className="mt-0.5 truncate font-display text-base font-semibold text-ink sm:mt-1 sm:text-xl">
-                        {item.title}
-                      </h3>
+                  <div className="px-1.5 pt-2.5 pb-1 sm:px-2 sm:pt-3">
+                    <h3 className="line-clamp-2 font-display text-[15px] leading-snug font-bold text-ink sm:text-lg">
+                      {item.title}
+                    </h3>
+                    <div className="mt-2 flex flex-wrap items-center justify-between gap-1.5">
+                      <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold ${accent.soft} ${accent.text}`}>
+                        <span className={`size-1.5 rounded-full ${accent.dot}`} />
+                        {tier.label}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => commissionTier(item.tier)}
+                        title={`Request a ${tier.label} commission (${priceLabel})`}
+                        className="inline-flex shrink-0 items-center gap-1 rounded-full border border-line bg-canvas px-2.5 py-1 text-[11px] font-bold text-ink transition-colors hover:border-coral hover:bg-coral hover:text-white sm:text-xs"
+                      >
+                        From {priceLabel}
+                      </button>
                     </div>
-
-                    <button
-                      type="button"
-                      onClick={() => commissionTier(item.tier)}
-                      title={`Commission ${tier.label} (${priceLabel})`}
-                      className="inline-flex w-full shrink-0 items-center justify-center gap-1 rounded-full border border-line bg-canvas px-2.5 py-1 text-[11px] font-medium text-ink transition-colors hover:border-ink hover:bg-ink hover:text-white sm:w-auto sm:px-3 sm:py-1.5 sm:text-xs"
-                    >
-                      <Sparkles className="size-3 text-coral" />
-                      <span>Commission · {priceLabel}</span>
-                    </button>
                   </div>
                 </motion.article>
               );

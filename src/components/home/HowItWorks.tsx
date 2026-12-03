@@ -136,9 +136,9 @@ export function HowItWorks() {
   return (
     <section id="how-it-works" className="py-20 sm:py-28">
       <SectionHeading
-        eyebrow="Workflow & Client Safeguards"
-        title="How art commissions work from brief to delivery"
-        subtitle="Transparent milestones, split 50/50 payments, and physical canvas watermarking protect your time, money, and characters at every step."
+        eyebrow="How it works"
+        title="From your idea to the final file"
+        subtitle="You approve the sketch before I colour it, pay in two halves, and get watermarked previews until the final file is yours."
       />
 
       {/* 5-Step Roadmap Stepper */}
@@ -150,7 +150,7 @@ export function HowItWorks() {
             <Reveal
               key={step.num}
               delay={idx * 0.08}
-              className={`group relative flex flex-col justify-between rounded-2xl border border-line/80 bg-paper p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-md ${accent.hoverBorder}`}
+              className={`group relative flex flex-col justify-between rounded-2xl border border-line/80 bg-paper p-5 transition-colors duration-200 ${accent.hoverBorder}`}
             >
               <div>
                 <div className="mb-4 flex items-center justify-between">
@@ -194,7 +194,7 @@ export function HowItWorks() {
           <div className="border-b sm:border-b-0 sm:border-r border-line pb-4 sm:pb-0 sm:pr-4">
             <div className="flex items-center justify-center sm:justify-start gap-1 font-display text-3xl font-bold text-ink sm:text-4xl">
               <span>5.0</span>
-              <Star className="size-6 text-[#f59e0b] fill-[#f59e0b]" />
+              <Star className="size-6 text-[#f0a62e] fill-[#f0a62e]" />
             </div>
             <p className="mt-1 text-xs font-medium text-ink-soft">Client Satisfaction Rating</p>
           </div>
@@ -222,7 +222,7 @@ export function HowItWorks() {
               className="flex flex-col justify-between rounded-2xl border border-line bg-paper p-5"
             >
               <div>
-                <div className="mb-3 flex items-center gap-1 text-[#f59e0b]">
+                <div className="mb-3 flex items-center gap-1 text-[#f0a62e]">
                   {Array.from({ length: t.rating }).map((_, i) => (
                     <Star key={i} className="size-3.5 fill-current" />
                   ))}

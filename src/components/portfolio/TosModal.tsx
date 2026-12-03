@@ -27,7 +27,7 @@ const ICONS: Record<string, LucideIcon> = {
 
 const REFUND_STEPS = [
   { stage: 'Before sketch starts', refund: '100%', tone: 'bg-teal-soft text-teal' },
-  { stage: 'After sketch begins', refund: '50%', tone: 'bg-mustard-soft text-[#b9800f]' },
+  { stage: 'After sketch begins', refund: '50%', tone: 'bg-mustard-soft text-mustard-ink' },
   { stage: 'Lineart / colouring', refund: '0%', tone: 'bg-coral-soft text-coral' },
 ];
 

@@ -3,63 +3,48 @@ import { useStudioStatus } from '@/hooks/useStudioStatus';
 import { cn } from '@/lib/utils';
 import { STUDIO_AVAILABILITY } from '@/data/schedule';
 
+/**
+ * One calm, readable status line under the header (replaces the scrolling ALL-CAPS ribbon).
+ * The whole strip is a single action: request a commission when open, otherwise see availability.
+ */
 export function StatusMarqueeBanner() {
   const { studioSettings, openDrawer, setActiveTab } = useStudio();
   const statusInfo = useStudioStatus();
 
-  let messageText = '';
+  let message: string;
+  let action: string;
   if (statusInfo.isOpen) {
-    messageText = `✦ COMMISSIONS ARE OPEN · ${studioSettings.maxSlots} SLOTS AVAILABLE · LIVE USD & PHP PRICING · ACCEPTING CHARACTER ILLUSTRATIONS, CHIBIS & GRAPHICS ✦`;
+    message = `Commissions are open — ${studioSettings.maxSlots} slots this round.`;
+    action = 'Request a commission';
   } else if (statusInfo.isWaitlist) {
-    messageText = `✦ STUDIO WAITLIST ACTIVE · RESERVE YOUR UPCOMING SPOT IN QUEUE · NEXT OPEN WINDOW: ${STUDIO_AVAILABILITY.nextOpenWindow} ✦`;
+    message = `Waitlist only right now. Next opening: ${STUDIO_AVAILABILITY.nextOpenWindow}.`;
+    action = 'See availability';
   } else {
-    messageText = `✦ COMMISSIONS TEMPORARILY CLOSED · STUDIO AT FULL CAPACITY · CHECK SCHEDULE TAB FOR UPCOMING AVAILABILITY ✦`;
+    message = 'Commissions are closed while I finish the current queue.';
+    action = 'See availability';
   }
 
   const handleClick = () => {
-    if (statusInfo.isOpen) {
-      openDrawer();
-    } else {
-      setActiveTab('schedule');
-    }
+    if (statusInfo.isOpen) openDrawer();
+    else setActiveTab('schedule');
   };
 
-  // Repeated items for seamless infinite marquee loop
-  const repeatedItems = Array(4).fill(messageText);
-
   return (
-    <div
+    <button
+      type="button"
       onClick={handleClick}
-      role="button"
-      tabIndex={0}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          handleClick();
-        }
-      }}
-      aria-label={`Studio status announcement: ${statusInfo.label}. Click to ${statusInfo.isOpen ? 'request commission' : 'view schedule'}.`}
       className={cn(
-        'group relative w-full cursor-pointer overflow-hidden py-1.5 transition-colors select-none text-xs font-bold tracking-wide shadow-xs',
-        statusInfo.isOpen && 'bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-600 text-white border-b border-emerald-700/60 hover:brightness-105',
-        statusInfo.isWaitlist && 'bg-amber-600 text-white border-b border-amber-700/60 hover:brightness-105',
-        statusInfo.isClosed && 'bg-rose-700 text-white border-b border-rose-800/60 hover:brightness-105',
+        'group flex w-full items-center justify-center gap-2 px-4 py-1.5 text-center text-xs font-semibold transition-colors sm:text-[13px]',
+        statusInfo.isOpen && 'bg-ink text-white hover:bg-[#2c2552]',
+        statusInfo.isWaitlist && 'bg-mustard-soft text-mustard-ink hover:bg-mustard/25',
+        statusInfo.isClosed && 'bg-coral-soft text-coral hover:bg-coral/15',
       )}
     >
-      <div className="flex w-max animate-marquee-x group-hover:[animation-play-state:paused]">
-        {repeatedItems.map((item, idx) => (
-          <div key={idx} className="flex shrink-0 items-center gap-6 px-4">
-            <span className="flex items-center gap-2 whitespace-nowrap">
-              <span className="relative flex size-2">
-                <span className="absolute inline-flex size-full animate-ping rounded-full bg-white opacity-75" />
-                <span className="relative inline-flex size-2 rounded-full bg-white" />
-              </span>
-              {item}
-            </span>
-            <span className="opacity-50">✦</span>
-          </div>
-        ))}
-      </div>
-    </div>
+      <span className={cn('size-1.5 shrink-0 rounded-full', statusInfo.isOpen ? 'bg-[#7fe0c6]' : statusInfo.dotColor)} aria-hidden />
+      <span className="truncate">{message}</span>
+      <span className="hidden shrink-0 underline decoration-current/40 underline-offset-4 group-hover:decoration-current sm:inline">
+        {action}
+      </span>
+    </button>
   );
 }

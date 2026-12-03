@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowDownRight, Sparkles } from 'lucide-react';
+import { ArrowDownRight, PenLine } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { ARTIST, PORTFOLIO } from '@/data/artist';
 import { useStudio } from '@/context/StudioContext';
@@ -16,7 +16,7 @@ import type { PortfolioItem } from '@/types';
  * showcase strip right above the fold before the secondary details.
  */
 export function Hero() {
-  const { setActiveTab, openLightbox, openDrawer } = useStudio();
+  const { openLightbox, openDrawer } = useStudio();
   const [phraseIdx, setPhraseIdx] = useState(0);
   const [expandedTagline, setExpandedTagline] = useState(false);
 
@@ -38,7 +38,7 @@ export function Hero() {
   };
 
   return (
-    <section className="relative min-h-[calc(100vh-4.5rem)] flex flex-col justify-center pt-[140px] pb-6 sm:pt-28 sm:pb-10 lg:pt-16 lg:pb-8">
+    <section className="relative min-h-[calc(100vh-4.5rem)] flex flex-col justify-center pt-[104px] pb-6 sm:pt-32 sm:pb-10 lg:pt-16 lg:pb-8">
       <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
         {/* Left editorial column */}
         <div className="min-w-0 lg:col-span-6">
@@ -50,11 +50,11 @@ export function Hero() {
             </div>
           </Reveal>
 
-          <div className="mt-4 sm:mt-6 h-[115px] sm:h-[155px] lg:h-[175px] overflow-hidden flex flex-col justify-start">
-            <h1 className="font-display text-[29px] leading-[1.15] font-semibold tracking-tight text-ink sm:text-[45px] sm:leading-[1.1] lg:text-[53px] lg:leading-[1.08]">
+          <div className="mt-4 sm:mt-6">
+            <h1 className="font-display text-[30px] leading-[1.12] font-bold tracking-[-0.035em] text-ink sm:text-[46px] sm:leading-[1.06] lg:text-[54px] lg:leading-[1.04]">
               <span className="block">I bring your characters</span>
               <span className="block">to life through</span>
-              <span className="relative block h-[1.25em] overflow-hidden">
+              <span className="relative block h-[1.2em] overflow-hidden whitespace-nowrap">
                 <AnimatePresence mode="wait">
                   <motion.span
                     key={phraseIdx}
@@ -62,7 +62,7 @@ export function Hero() {
                     animate={{ y: 0, opacity: 1, filter: 'blur(0px)' }}
                     exit={{ y: '-80%', opacity: 0, filter: 'blur(6px)' }}
                     transition={{ duration: 0.55, ease: EASE }}
-                    className="inline-block italic text-coral underline decoration-mustard/70 decoration-wavy decoration-2 underline-offset-4 sm:underline-offset-6"
+                    className="marker inline-block text-ink"
                   >
                     {ARTIST.rotating[phraseIdx]}.
                   </motion.span>
@@ -112,7 +112,7 @@ export function Hero() {
 
               {/* Desktop full view */}
               <p className="hidden sm:block text-sm leading-relaxed text-ink-soft sm:text-[17px]">
-                {ARTIST.tagline} Tap any artwork to inspect it closely, or choose a tier below with live USD & PHP rates.
+                {ARTIST.tagline} Tap any piece to see it up close, then pick a style below — prices show in USD or PHP.
               </p>
             </div>
           </Reveal>
@@ -123,27 +123,27 @@ export function Hero() {
               <button
                 type="button"
                 onClick={() => openDrawer()}
-                className="group relative flex w-full items-center justify-center gap-2 rounded-full bg-coral px-7 py-3.5 sm:py-4 text-sm sm:text-base font-bold text-white shadow-lg shadow-coral/30 ring-4 ring-coral/20 transition-all duration-300 hover:scale-[1.02] hover:bg-ink active:scale-95"
+                className="group relative flex w-full items-center justify-center gap-2 rounded-full bg-coral px-7 py-3.5 sm:py-4 text-sm sm:text-base font-bold text-white transition-colors duration-200 hover:bg-ink active:scale-[0.98]"
               >
-                <Sparkles className="size-4.5 text-white animate-pulse" />
-                <span>Commission Now</span>
+                <PenLine className="size-4.5 text-white" aria-hidden />
+                <span>Request a commission</span>
               </button>
 
               <div className="grid grid-cols-2 gap-2.5 sm:gap-3 w-full">
                 <button
                   type="button"
                   onClick={() => scrollToTarget('#gallery', 0)}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-full border border-line bg-paper px-4 py-3 sm:py-3.5 text-xs sm:text-sm font-semibold text-ink shadow-2xs transition-colors hover:border-ink hover:bg-cream"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-full border border-line bg-paper px-4 py-3 sm:py-3.5 text-xs sm:text-sm font-semibold text-ink shadow-2xs transition-colors hover:border-ink/40 hover:bg-cream"
                 >
-                  <span>Portfolio ({PORTFOLIO.length})</span>
+                  <span>See all {PORTFOLIO.length} pieces</span>
                   <ArrowDownRight className="size-3.5 sm:size-4 shrink-0" />
                 </button>
                 <button
                   type="button"
-                  onClick={() => setActiveTab('rules')}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-full border border-line bg-paper px-4 py-3 sm:py-3.5 text-xs sm:text-sm font-semibold text-ink shadow-2xs transition-colors hover:border-ink hover:bg-cream"
+                  onClick={() => scrollToTarget('#pricing', 0)}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-full border border-line bg-paper px-4 py-3 sm:py-3.5 text-xs sm:text-sm font-semibold text-ink shadow-2xs transition-colors hover:border-ink/40 hover:bg-cream"
                 >
-                  <span>Rules & TOS</span>
+                  <span>Compare prices</span>
                 </button>
               </div>
             </div>

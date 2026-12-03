@@ -1,5 +1,5 @@
 import { motion, useMotionValueEvent, useScroll } from 'framer-motion';
-import { ArrowUpRight, LogOut, Sliders } from 'lucide-react';
+import { CalendarDays, Images, LogOut, PackageSearch, PenLine, ScrollText, Sliders, type LucideIcon } from 'lucide-react';
 import { useState } from 'react';
 import { useStudio } from '@/context/StudioContext';
 import { cn } from '@/lib/utils';
@@ -10,13 +10,22 @@ import { NotificationBell } from '@/components/layout/NotificationBell';
 import { scrollToTarget } from '@/lib/smoothScroll';
 import type { TabId } from '@/types';
 
-const NAV: { id: TabId; label: string; short: string }[] = [
-  { id: 'portfolio', label: 'Portfolio & Pricing', short: 'Portfolio' },
-  { id: 'rules', label: 'Rules & TOS', short: 'Rules' },
-  { id: 'schedule', label: 'Schedule & Calendar', short: 'Schedule' },
-  { id: 'track', label: 'Track Order', short: 'Track' },
-  { id: 'admin', label: 'Artist Admin', short: 'Admin' },
+/** Plain-language destinations. Same names are used in the footer & mobile tab bar. */
+export const NAV: { id: TabId; label: string; icon: LucideIcon; hint: string }[] = [
+  { id: 'portfolio', label: 'Gallery & prices', icon: Images, hint: 'See finished art and what each style costs' },
+  { id: 'rules', label: 'Rules', icon: ScrollText, hint: 'What I draw, payment and refunds' },
+  { id: 'schedule', label: 'Availability', icon: CalendarDays, hint: 'Open slots and the current queue' },
+  { id: 'track', label: 'My orders', icon: PackageSearch, hint: 'Follow your commission and chat with me' },
+  { id: 'admin', label: 'Studio admin', icon: Sliders, hint: 'Manage the studio' },
 ];
+
+const SHORT: Record<TabId, string> = {
+  portfolio: 'Gallery',
+  rules: 'Rules',
+  schedule: 'Slots',
+  track: 'Orders',
+  admin: 'Admin',
+};
 
 export function NavBar() {
   const { activeTab, setActiveTab, openDrawer, user, signOut, showToast, isArtistAdmin, signInWithGoogle } = useStudio();
@@ -26,19 +35,15 @@ export function NavBar() {
 
   const navItems = NAV.filter((item) => item.id !== 'admin' || isArtistAdmin);
 
-  // Framer-style header: hide on scroll down, reveal on scroll up or near top
+  // Hide the header while reading downwards, bring it back on any upward scroll
   useMotionValueEvent(scrollY, 'change', (y) => {
     const prev = scrollY.getPrevious() ?? 0;
     const isScrolled = y > 12;
     setScrolled((s) => (s !== isScrolled ? isScrolled : s));
 
-    if (y <= 80) {
-      setHidden(false);
-    } else if (y > 260 && y > prev + 10) {
-      setHidden(true);
-    } else if (y < prev - 8) {
-      setHidden(false);
-    }
+    if (y <= 80) setHidden(false);
+    else if (y > 260 && y > prev + 10) setHidden(true);
+    else if (y < prev - 8) setHidden(false);
   });
 
   const userName =
@@ -55,153 +60,148 @@ export function NavBar() {
       return;
     }
     setActiveTab(id);
+    window.scrollTo({ top: 0 });
   };
 
   return (
-    <motion.header
-      animate={{ y: hidden ? '-110%' : 0 }}
-      transition={{ duration: 0.45, ease: EASE }}
-      className={cn(
-        'fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color,backdrop-filter] duration-300',
-        scrolled ? 'border-line bg-canvas/90 backdrop-blur-xl' : 'border-transparent bg-canvas/80 backdrop-blur-md md:bg-transparent',
-      )}
-    >
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3.5 py-2.5 sm:px-8 sm:py-3">
-        <button onClick={() => { setActiveTab('portfolio'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} aria-label="Meru Art home" className="shrink-0">
-          <img
-            src="/brand/logo-sm.webp"
-            alt="Meru Art"
-            className="h-9 w-auto mix-blend-multiply transition-transform duration-500 hover:scale-105 sm:h-11"
-          />
-        </button>
-
-        {/* Desktop pill nav */}
-        <nav aria-label="Primary" className="hidden rounded-full border border-line bg-paper/90 p-1 backdrop-blur md:flex">
-          <NavItems items={navItems} activeTab={activeTab} onSelect={handleNavSelect} />
-        </nav>
-
-        <div className="flex shrink-0 items-center gap-2">
-          {/* Logged-in Google/Discord User Pill */}
-          {user && userName && (
-            <div className="flex items-center gap-1.5 rounded-full border border-line bg-paper py-1 pr-2 pl-1.5 text-xs">
-              {userAvatar ? (
-                <img src={userAvatar} alt="" className="size-6 rounded-full object-cover" />
-              ) : (
-                <span className="grid size-6 place-items-center rounded-full bg-teal text-[11px] font-bold text-white uppercase">
-                  {userName[0]}
-                </span>
-              )}
-              <button
-                type="button"
-                onClick={() => setActiveTab('track')}
-                className="hidden max-w-[110px] truncate font-medium text-ink hover:underline sm:inline"
-              >
-                {userName}
-              </button>
-              <button
-                type="button"
-                onClick={async () => {
-                  await signOut();
-                  showToast('Signed out.');
-                }}
-                title="Sign out"
-                aria-label="Sign out"
-                className="rounded-full p-1 text-ink-mute transition hover:bg-cream hover:text-coral"
-              >
-                <LogOut className="size-3.5" />
-              </button>
-            </div>
-          )}
-
-          {/* Sign in button when logged out */}
-          {!user && (
-            <button
-              type="button"
-              onClick={() => signInWithGoogle()}
-              className="rounded-full border border-line bg-paper px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-ink/40 hover:bg-cream sm:px-3.5 sm:py-2 sm:text-sm"
-            >
-              Sign in
-            </button>
-          )}
-
-          {/* Activity Feed Notification Bell */}
-          <NotificationBell />
-
-          <div className="hidden sm:inline-flex">
-            <StudioStatusBadge size="sm" />
-          </div>
-
-          <button
-            onClick={() => openDrawer()}
-            className="group inline-flex shrink-0 items-center gap-1 rounded-full bg-ink px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-coral sm:gap-1.5 sm:px-5 sm:py-2.5 sm:text-sm"
-          >
-            Commission
-            <ArrowUpRight className="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 sm:size-4" />
-          </button>
-        </div>
-      </div>
-
-      {/* Mobile pill nav */}
-      <nav
-        aria-label="Primary mobile"
-        className="mx-3.5 mb-2 flex justify-center rounded-full border border-line bg-paper/95 p-1 backdrop-blur md:hidden"
-      >
-        <NavItems items={navItems} activeTab={activeTab} onSelect={handleNavSelect} compact />
-      </nav>
-
-      {/* Live Status Marquee Ribbon on Landing Page */}
-      {activeTab === 'portfolio' && <StatusMarqueeBanner />}
-    </motion.header>
-  );
-}
-
-function NavItems({
-  items,
-  activeTab,
-  onSelect,
-  compact = false,
-}: {
-  items: typeof NAV;
-  activeTab: TabId;
-  onSelect: (t: TabId) => void;
-  compact?: boolean;
-}) {
-  return (
     <>
-      {items.map(({ id, label, short }) => {
-        const active = activeTab === id;
-        const isAdmin = id === 'admin';
-        return (
+      <motion.header
+        animate={{ y: hidden ? '-110%' : 0 }}
+        transition={{ duration: 0.4, ease: EASE }}
+        className={cn(
+          'fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color] duration-300',
+          scrolled ? 'border-line bg-canvas/92 backdrop-blur-xl' : 'border-transparent bg-canvas/85 backdrop-blur-md',
+        )}
+      >
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-8 sm:py-3">
           <button
-            key={id}
-            onClick={() => onSelect(id)}
-            aria-current={active ? 'page' : undefined}
-            className={cn(
-              'relative flex-1 rounded-full px-2 py-1.5 text-xs font-medium whitespace-nowrap transition-colors duration-300 sm:px-3 sm:py-2 lg:px-4 lg:text-sm',
-              active ? 'text-white' : isAdmin ? 'text-coral hover:text-ink' : 'text-ink-soft hover:text-ink',
-            )}
+            onClick={() => handleNavSelect('portfolio')}
+            aria-label="Meru Art — back to the gallery"
+            className="flex shrink-0 items-center gap-2 rounded-xl"
           >
-            {active && (
-              <motion.span
-                layoutId={compact ? 'nav-pill-m' : 'nav-pill'}
-                className="absolute inset-0 rounded-full bg-ink"
-                transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-              />
-            )}
-            <span className="relative inline-flex items-center gap-1">
-              {isAdmin && <Sliders className="size-3 shrink-0" />}
-              {compact ? (
-                short
-              ) : (
-                <>
-                  <span className="lg:hidden">{short}</span>
-                  <span className="hidden lg:inline">{label}</span>
-                </>
-              )}
+            <img src="/favicon.svg" alt="" className="size-8 sm:size-9" />
+            <span className="hidden font-display text-lg leading-none font-bold tracking-tight text-ink min-[400px]:inline sm:text-xl">
+              Meru Art
             </span>
           </button>
-        );
-      })}
+
+          {/* Desktop navigation */}
+          <nav aria-label="Primary" className="hidden items-center gap-0.5 rounded-2xl border border-line bg-paper p-1 lg:flex">
+            {navItems.map(({ id, label, icon: Icon, hint }) => {
+              const active = activeTab === id;
+              return (
+                <button
+                  key={id}
+                  onClick={() => handleNavSelect(id)}
+                  aria-current={active ? 'page' : undefined}
+                  title={hint}
+                  className={cn(
+                    'relative flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold whitespace-nowrap transition-colors lg:px-3.5',
+                    active ? 'text-white' : 'text-ink-soft hover:bg-cream hover:text-ink',
+                  )}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="nav-active"
+                      className="absolute inset-0 rounded-xl bg-ink"
+                      transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                    />
+                  )}
+                  <Icon className="relative size-4 shrink-0" aria-hidden />
+                  <span className="relative hidden xl:inline">{label}</span>
+                  <span className="relative xl:hidden">{SHORT[id]}</span>
+                </button>
+              );
+            })}
+          </nav>
+
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <div className="hidden lg:inline-flex">
+              <StudioStatusBadge size="sm" />
+            </div>
+
+            <NotificationBell />
+
+            {user && userName ? (
+              <div className="flex items-center gap-1 rounded-full border border-line bg-paper py-1 pr-1 pl-1">
+                {userAvatar ? (
+                  <img src={userAvatar} alt="" className="size-7 rounded-full object-cover" />
+                ) : (
+                  <span className="grid size-7 place-items-center rounded-full bg-lilac text-xs font-bold text-white uppercase">
+                    {userName[0]}
+                  </span>
+                )}
+                <span className="hidden max-w-[110px] truncate px-1 text-sm font-semibold text-ink xl:inline">{userName}</span>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    await signOut();
+                    showToast('Signed out.');
+                  }}
+                  title="Sign out"
+                  aria-label="Sign out"
+                  className="grid size-7 place-items-center rounded-full text-ink-mute transition hover:bg-cream hover:text-coral"
+                >
+                  <LogOut className="size-3.5" />
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => signInWithGoogle()}
+                className="rounded-full px-2.5 py-2 text-sm font-semibold text-ink transition-colors hover:bg-cream sm:px-3"
+              >
+                Sign in
+              </button>
+            )}
+
+            <button
+              onClick={() => openDrawer()}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-coral px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-ink focus-visible:outline-ink sm:px-5"
+            >
+              <PenLine className="size-4" aria-hidden />
+              <span className="hidden xl:inline">Request a commission</span>
+              <span className="xl:hidden">Request</span>
+            </button>
+          </div>
+        </div>
+
+        {activeTab === 'portfolio' && <StatusMarqueeBanner />}
+      </motion.header>
+
+      {/* Mobile tab bar — thumb-reachable, always visible */}
+      <nav
+        aria-label="Primary mobile"
+        className="fixed inset-x-0 bottom-0 z-50 border-t border-line bg-paper/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"
+      >
+        <ul className="mx-auto flex max-w-md">
+          {navItems.map(({ id, icon: Icon }) => {
+            const active = activeTab === id;
+            return (
+              <li key={id} className="flex-1">
+                <button
+                  onClick={() => handleNavSelect(id)}
+                  aria-current={active ? 'page' : undefined}
+                  className={cn(
+                    'relative flex w-full flex-col items-center gap-0.5 pt-2 pb-2 text-[11px] font-bold transition-colors',
+                    active ? 'text-coral' : 'text-ink-mute hover:text-ink',
+                  )}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="tab-active"
+                      className="absolute top-0 h-0.5 w-8 rounded-full bg-coral"
+                      transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                    />
+                  )}
+                  <Icon className="size-5" aria-hidden />
+                  {SHORT[id]}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
     </>
   );
 }

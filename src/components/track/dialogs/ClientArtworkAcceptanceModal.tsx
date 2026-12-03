@@ -146,7 +146,7 @@ export function ClientArtworkAcceptanceModal({
           className="relative w-full max-w-xl rounded-3xl border border-line bg-paper shadow-2xl overflow-hidden my-auto"
         >
           {/* Header Banner */}
-          <div className="relative bg-gradient-to-r from-ink via-[#2a2438] to-ink px-6 py-5 text-white">
+          <div className="relative bg-gradient-to-r from-ink via-[#2c2552] to-ink px-6 py-5 text-white">
             <button
               type="button"
               onClick={onClose}
@@ -252,8 +252,8 @@ export function ClientArtworkAcceptanceModal({
                           <Star
                             className={`size-6 transition-colors ${
                               s <= (hoverRating || rating)
-                                ? 'fill-[#f59e0b] text-[#f59e0b]'
-                                : 'text-ink-mute hover:text-[#f59e0b]'
+                                ? 'fill-[#f0a62e] text-[#f0a62e]'
+                                : 'text-ink-mute hover:text-[#f0a62e]'
                             }`}
                           />
                         </button>

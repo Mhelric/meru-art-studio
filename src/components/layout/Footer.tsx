@@ -2,64 +2,92 @@ import { useState } from 'react';
 import { ARTIST, SOCIALS } from '@/data/artist';
 import { BrandIcon } from '@/components/ui/BrandIcon';
 import { PrivacyPolicyModal } from '@/components/legal/PrivacyPolicyModal';
-import { ShieldCheck } from 'lucide-react';
+import { useStudio } from '@/context/StudioContext';
+import { NAV } from '@/components/layout/NavBar';
+import type { TabId } from '@/types';
 
 export function Footer() {
   const [privacyOpen, setPrivacyOpen] = useState(false);
+  const { setActiveTab, openDrawer, isArtistAdmin } = useStudio();
+
+  const go = (id: TabId) => {
+    setActiveTab(id);
+    window.scrollTo({ top: 0 });
+  };
 
   return (
     <>
-      <footer className="mt-6 sm:mt-28 border-t border-line bg-cream/50 px-4 pt-6 sm:pt-12 pb-16 sm:pb-12">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 sm:flex-row">
-          <div className="flex items-center gap-3">
-            <img src="/brand/mark-192.png" alt="" className="size-10 rounded-2xl border border-line object-cover" />
-            <div>
-              <p className="font-display text-lg font-semibold text-ink">{ARTIST.name}</p>
-              <p className="text-xs text-ink-mute">
-                © {new Date().getFullYear()} · All artwork protected — no reposting, AI training, or NFT use.
-              </p>
+      <footer className="mt-16 border-t border-line bg-paper px-4 pt-12 pb-28 sm:mt-28 sm:pl-20 lg:px-20 lg:pb-12">
+        <div className="mx-auto grid max-w-6xl gap-10 sm:grid-cols-[1.4fr_1fr_1fr]">
+          <div className="max-w-sm">
+            <div className="flex items-center gap-2.5">
+              <img src="/favicon.svg" alt="" className="size-10" />
+              <p className="font-display text-xl font-bold tracking-tight text-ink">{ARTIST.name}</p>
             </div>
+            <p className="mt-3 text-sm text-ink-soft">
+              Anime illustrations, chibis and graphics, drawn one commission at a time.
+            </p>
+            <button
+              type="button"
+              onClick={() => openDrawer()}
+              className="mt-5 rounded-full bg-ink px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-coral"
+            >
+              Request a commission
+            </button>
           </div>
 
-          <div className="flex flex-col items-center gap-4 sm:flex-row sm:gap-3">
-            <a
-              href="/privacy.html"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-full border border-line bg-paper px-4 py-2 text-xs font-medium text-ink transition hover:border-ink/40 hover:bg-cream cursor-pointer"
-            >
-              <ShieldCheck className="size-3.5 text-teal" /> Privacy Policy
-            </a>
-
-            <div className="flex flex-wrap items-center justify-center gap-2">
-              {SOCIALS.filter((s) => s.id !== 'discord').map((s) => (
-                <a
-                  key={s.id}
-                  href={s.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={s.label}
-                  className="grid size-9 place-items-center rounded-full border border-line bg-paper text-ink-soft shadow-2xs transition hover:border-ink/30 hover:text-ink hover:scale-105"
-                >
-                  <BrandIcon id={s.id} className="size-4" />
-                </a>
+          <nav aria-label="Footer">
+            <p className="font-display text-sm font-bold text-ink">Pages</p>
+            <ul className="mt-3 space-y-2 text-sm">
+              {NAV.filter((n) => n.id !== 'admin' || isArtistAdmin).map((n) => (
+                <li key={n.id}>
+                  <button type="button" onClick={() => go(n.id)} className="text-ink-soft transition-colors hover:text-coral">
+                    {n.label}
+                  </button>
+                </li>
               ))}
-            </div>
+              <li>
+                <a href="/privacy.html" target="_blank" rel="noopener noreferrer" className="text-ink-soft transition-colors hover:text-coral">
+                  Privacy policy
+                </a>
+              </li>
+            </ul>
+          </nav>
+
+          <div>
+            <p className="font-display text-sm font-bold text-ink">Find me</p>
+            <ul className="mt-3 space-y-2 text-sm">
+              {SOCIALS.filter((s) => s.id !== 'discord').map((s) => (
+                <li key={s.id}>
+                  <a
+                    href={s.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 text-ink-soft transition-colors hover:text-coral"
+                  >
+                    <BrandIcon id={s.id} className="size-4" />
+                    {s.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
 
-        <p className="mx-auto mt-6 max-w-6xl text-center text-xs text-ink-mute sm:text-left">
-          Designed & engineered by{' '}
-          <a
-            href="https://mhelric.vercel.app"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-medium text-ink underline decoration-coral/60 underline-offset-4 hover:text-coral"
-          >
-            mhelric
-          </a>{' '}
-          · React · TypeScript · Tailwind · Framer Motion · Supabase Realtime
-        </p>
+        <div className="mx-auto mt-10 flex max-w-6xl flex-col gap-2 border-t border-line pt-6 text-xs text-ink-mute sm:flex-row sm:justify-between">
+          <p>© {new Date().getFullYear()} {ARTIST.name}. No reposting, AI training or NFT use of any artwork.</p>
+          <p>
+            Site by{' '}
+            <a
+              href="https://mhelric.vercel.app"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-ink underline decoration-line underline-offset-4 hover:decoration-coral"
+            >
+              mhelric
+            </a>
+          </p>
+        </div>
       </footer>
 
       <PrivacyPolicyModal isOpen={privacyOpen} onClose={() => setPrivacyOpen(false)} />

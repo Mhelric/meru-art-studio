@@ -15,7 +15,7 @@ export function ComingSoon({ icon: Icon, title, description, phase }: Props) {
       <div className="mb-5 grid size-14 place-items-center rounded-2xl bg-coral-soft text-coral">
         <Icon className="size-6" />
       </div>
-      <span className="mb-3 rounded-full bg-mustard-soft px-3 py-1 text-xs font-medium text-[#b9800f]">
+      <span className="mb-3 rounded-full bg-mustard-soft px-3 py-1 text-xs font-medium text-mustard-ink">
         Coming in Phase {phase}
       </span>
       <h2 className="font-display text-3xl font-semibold text-ink">{title}</h2>

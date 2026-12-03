@@ -431,9 +431,9 @@ export function OrderTracker() {
       <div className="mb-6 flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
         <div>
           <SectionHeading
-            eyebrow="Client Workspace"
-            title="Live commission tracker & order room"
-            subtitle="Follow your artwork from initial brief to high-resolution download, upload payment receipts, and chat with Meru in real time."
+            eyebrow="My orders"
+            title="Your commissions"
+            subtitle="Check progress, upload payment receipts and message me about each order."
           />
         </div>
 
@@ -799,7 +799,7 @@ export function OrderTracker() {
                 </span>
               )}
               {order.addons.softFurry && (
-                <span className="rounded-full bg-mustard-soft px-2 py-0.5 text-xs font-medium text-[#b9800f]">
+                <span className="rounded-full bg-mustard-soft px-2 py-0.5 text-xs font-medium text-mustard-ink">
                   Soft Furry (+50%)
                 </span>
               )}
@@ -883,7 +883,7 @@ export function OrderTracker() {
                 <span
                   className={cn(
                     'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium',
-                    isCompleted ? 'bg-teal-soft text-teal' : 'bg-mustard-soft text-[#b9800f]',
+                    isCompleted ? 'bg-teal-soft text-teal' : 'bg-mustard-soft text-mustard-ink',
                   )}
                 >
                   {isCompleted ? (
@@ -1747,7 +1747,7 @@ function LoggedOutTrackView({ onSignIn }: { onSignIn: () => void }) {
           <Lock className="size-8 text-coral" />
         </div>
         <SectionHeading
-          eyebrow="Private Client Workspace"
+          eyebrow="My orders"
           title="Sign in to view your orders"
           subtitle="Your commission tracker, WIP sketches, payment receipts, and direct chat with Meru are private to your Google account."
         />
@@ -1774,7 +1774,7 @@ function EmptyTrackView({ onOpenDrawer }: { onOpenDrawer: () => void }) {
           <Sparkles className="size-8 text-coral" />
         </div>
         <SectionHeading
-          eyebrow="No Active Orders"
+          eyebrow="My orders"
           title="You don't have any commissions yet"
           subtitle="Ready to bring your character or concept to life? Submit a brief to request a slot in Meru's queue."
         />
@@ -1880,11 +1880,11 @@ function TopActionBanner({
     return (
       <div className="flex flex-col justify-between gap-3 rounded-3xl border border-mustard/40 bg-mustard-soft/65 p-4 sm:flex-row sm:items-center sm:p-5">
         <div className="flex items-start gap-3">
-          <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-paper text-[#b9800f]">
+          <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-paper text-mustard-ink">
             <Clock className="size-5" />
           </span>
           <div>
-            <p className="text-xs font-semibold tracking-wider text-[#b9800f] uppercase">
+            <p className="text-xs font-semibold tracking-wider text-mustard-ink uppercase">
               Action Status · Pending Artist Review
             </p>
             <h3 className="font-display text-xl font-semibold text-ink">
@@ -1895,7 +1895,7 @@ function TopActionBanner({
             </p>
           </div>
         </div>
-        <span className="shrink-0 rounded-full border border-mustard/40 bg-paper px-3.5 py-2 text-xs font-medium text-[#b9800f]">
+        <span className="shrink-0 rounded-full border border-mustard/40 bg-paper px-3.5 py-2 text-xs font-medium text-mustard-ink">
           Waiting for Meru's Review
         </span>
       </div>

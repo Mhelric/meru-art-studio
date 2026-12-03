@@ -46,11 +46,9 @@ function TabLoadingFallback() {
   );
 }
 
-const SPLASH_KEY = 'meru-splash-seen';
-
 export default function App() {
   const { activeTab, isArtistAdmin } = useStudio();
-  const [showSplash, setShowSplash] = useState(() => !sessionStorage.getItem(SPLASH_KEY));
+  const [showSplash, setShowSplash] = useState(true);
   const [isEmbedded] = useState(() => {
     try {
       return window.self !== window.top;
@@ -62,7 +60,6 @@ export default function App() {
   useEffect(() => initSmoothScroll(), []);
 
   const finishSplash = useCallback(() => {
-    sessionStorage.setItem(SPLASH_KEY, '1');
     setShowSplash(false);
   }, []);
 
@@ -76,7 +73,7 @@ export default function App() {
 
         <main
           className={cn(
-            'mx-auto max-w-6xl px-4 lg:px-8',
+            'mx-auto max-w-6xl px-4 pb-6 lg:px-8',
             !isEmbedded && activeTab !== 'admin' && activeTab !== 'track' && activeTab !== 'schedule' && 'sm:pl-20 lg:pl-20',
           )}
         >
@@ -100,14 +97,14 @@ export default function App() {
               {activeTab === 'rules' && (
                 <div className="pt-32 sm:pt-32">
                   <SectionHeading
-                    eyebrow="Boundaries & Guidelines"
+                    eyebrow="Rules"
                     title="What I can & won’t draw"
                     subtitle="Please review these guidelines before requesting a slot — submitting a brief means you agree to the Terms of Service below."
                   />
                   <CanCantCards />
                   <div className="mt-20">
                     <SectionHeading
-                      eyebrow="Terms of Service"
+                      eyebrow="Terms"
                       title="Payment, refunds & usage rights"
                       subtitle="Clear, artist- and client-friendly policies so we both know what to expect at every stage."
                     />

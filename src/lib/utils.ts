@@ -96,10 +96,10 @@ export const TIER_ACCENT: Record<TierId, Accent> = {
 /** Static class maps (Tailwind needs full class names at build time). */
 export const ACCENT_CLASSES: Record<Accent, { soft: string; text: string; dot: string; ring: string; bar: string }> = {
   coral: { soft: 'bg-coral-soft', text: 'text-coral', dot: 'bg-coral', ring: 'ring-coral/40', bar: 'bg-coral' },
-  mustard: { soft: 'bg-mustard-soft', text: 'text-[#b9800f]', dot: 'bg-mustard', ring: 'ring-mustard/50', bar: 'bg-mustard' },
+  mustard: { soft: 'bg-mustard-soft', text: 'text-mustard-ink', dot: 'bg-mustard', ring: 'ring-mustard/50', bar: 'bg-mustard' },
   lilac: { soft: 'bg-lilac-soft', text: 'text-lilac', dot: 'bg-lilac', ring: 'ring-lilac/40', bar: 'bg-lilac' },
   teal: { soft: 'bg-teal-soft', text: 'text-teal', dot: 'bg-teal', ring: 'ring-teal/40', bar: 'bg-teal' },
-  peach: { soft: 'bg-[#fdeee2]', text: 'text-[#d9824a]', dot: 'bg-peach', ring: 'ring-peach/50', bar: 'bg-peach' },
+  peach: { soft: 'bg-[#fdece3]', text: 'text-[#b5592b]', dot: 'bg-peach', ring: 'ring-peach/50', bar: 'bg-peach' },
 };
 
 /**

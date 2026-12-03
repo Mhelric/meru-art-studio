@@ -68,7 +68,7 @@ export function SocialDock() {
     <aside
       aria-label="Social links"
       className={cn(
-        'fixed inset-x-6 bottom-2.5 z-40 mx-auto flex max-w-xs justify-around rounded-full border border-line bg-paper/95 px-2 py-1 shadow-sm backdrop-blur-xl transition-all duration-300 sm:inset-x-auto sm:top-1/2 sm:bottom-auto sm:left-4 sm:mx-0 sm:max-w-none sm:-translate-y-1/2 sm:flex-col sm:gap-1 sm:p-1.5',
+        'fixed z-40 hidden rounded-full border border-line bg-paper/95 px-2 py-1 shadow-sm backdrop-blur-xl transition-all duration-300 sm:top-1/2 sm:left-4 sm:flex sm:-translate-y-1/2 sm:flex-col sm:gap-1 sm:p-1.5',
         atBottom
           ? 'opacity-0 pointer-events-none translate-y-4 sm:opacity-100 sm:pointer-events-auto sm:translate-y-[-50%]'
           : 'opacity-100 translate-y-0',

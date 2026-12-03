@@ -12,7 +12,7 @@ export const ARTIST = {
   roles: ['Artist', 'Graphics Designer', 'CS Student'],
   tagline: 'Soft, expressive anime illustrations, chibis & clean graphics — made just for you.',
   /** Rotating lines in the hero headline ("I draw …"). */
-  rotating: ['expressive anime OCs', 'fanart you’ll love', 'cute chibis & emotes', 'clean thumbnails & logos'],
+  rotating: ['expressive OCs', 'fanart you love', 'chibis & emotes', 'logos & thumbnails'],
   turnaround: '2 weeks – 1 month',
 };
 

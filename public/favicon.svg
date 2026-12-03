@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Meru Art">
+  <!-- Ink tile -->
+  <rect width="96" height="96" rx="24" fill="#1E1A3A"/>
+  <!-- Marker-rose highlighter swipe -->
+  <path d="M15 64.5 Q16 57 24 56.5 L76 53 Q83 52.8 82 60.5 L81 64 Q80 70 73 70.5 L22 73.5 Q14 74 15 64.5Z" fill="#D9426F"/>
+  <!-- Brush-stroke M -->
+  <path d="M25 67 L30.5 29 L48 55 L65.5 29 L71 67" fill="none" stroke="#FFFFFF" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Mustard sparkle -->
+  <path d="M78 13 Q79.6 20.4 87 22 Q79.6 23.6 78 31 Q76.4 23.6 69 22 Q76.4 20.4 78 13Z" fill="#F0A62E"/>
+</svg>

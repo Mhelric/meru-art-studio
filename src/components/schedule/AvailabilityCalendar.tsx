@@ -116,7 +116,7 @@ export function AvailabilityCalendar() {
             </div>
           </div>
 
-          <p className="eyebrow mt-1 mb-1 text-[11px] font-semibold text-coral sm:text-xs">Public Queue & Schedule</p>
+          <p className="eyebrow mt-1 mb-1 text-[11px] font-semibold text-coral sm:text-xs">Availability</p>
           <h2 className="font-display text-2xl font-semibold tracking-tight text-ink sm:text-[38px] sm:leading-[1.1]">
             Availability & live commission queue
           </h2>

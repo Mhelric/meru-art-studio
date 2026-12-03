@@ -357,16 +357,16 @@ describe('Admin Order Lifecycle Segmentation (segmentAdminOrders)', () => {
 });
 
 describe('Phase 8A: Studio Status & Submission Gate Engine', () => {
-  it('correctly maps "open" status to vibrant emerald tokens and affirmative isOpen flag', () => {
+  it('correctly maps "open" status to teal tokens and affirmative isOpen flag', () => {
     const status = mapStudioStatus('open');
     expect(status.status).toBe('open');
     expect(status.isOpen).toBe(true);
     expect(status.isWaitlist).toBe(false);
     expect(status.isClosed).toBe(false);
     expect(status.badgeText).toBe('Open');
-    expect(status.badgeBg).toBe('bg-emerald-500/15 border border-emerald-500/40');
-    expect(status.badgeTextClass).toBe('text-emerald-700 font-bold');
-    expect(status.dotColor).toBe('bg-emerald-500');
+    expect(status.badgeBg).toBe('bg-teal-soft border border-teal/30');
+    expect(status.badgeTextClass).toBe('text-teal font-bold');
+    expect(status.dotColor).toBe('bg-teal');
   });
 
   it('correctly maps "waitlist" status to mustard tokens and affirmative isWaitlist flag', () => {
@@ -377,7 +377,7 @@ describe('Phase 8A: Studio Status & Submission Gate Engine', () => {
     expect(status.isClosed).toBe(false);
     expect(status.badgeText).toBe('Waitlist');
     expect(status.badgeBg).toBe('bg-mustard-soft');
-    expect(status.badgeTextClass).toBe('text-mustard');
+    expect(status.badgeTextClass).toBe('text-mustard-ink');
     expect(status.dotColor).toBe('bg-mustard');
   });
 

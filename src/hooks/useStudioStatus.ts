@@ -25,11 +25,11 @@ export function mapStudioStatus(status: AvailabilityStatus = 'open'): StudioStat
         isClosed: false,
         label: 'Open for Commissions',
         badgeText: 'Open',
-        dotColor: 'bg-emerald-500',
-        pingColor: 'bg-emerald-400',
-        badgeBg: 'bg-emerald-500/15 border border-emerald-500/40',
-        badgeTextClass: 'text-emerald-700 font-bold',
-        badgeBorderClass: 'border-emerald-500/40',
+        dotColor: 'bg-teal',
+        pingColor: 'bg-teal',
+        badgeBg: 'bg-teal-soft border border-teal/30',
+        badgeTextClass: 'text-teal font-bold',
+        badgeBorderClass: 'border-teal/30',
       };
     case 'waitlist':
       return {
@@ -42,7 +42,7 @@ export function mapStudioStatus(status: AvailabilityStatus = 'open'): StudioStat
         dotColor: 'bg-mustard',
         pingColor: 'bg-mustard',
         badgeBg: 'bg-mustard-soft',
-        badgeTextClass: 'text-mustard',
+        badgeTextClass: 'text-mustard-ink',
         badgeBorderClass: 'border-mustard/30',
       };
     case 'closed':

@@ -546,7 +546,7 @@ export function TierModal() {
                               <span
                                 className={cn(
                                   'rounded-full px-1.5 py-0.5 text-[10px] font-semibold',
-                                  active ? 'bg-mustard text-ink' : 'bg-mustard-soft text-[#b9800f]',
+                                  active ? 'bg-mustard text-ink' : 'bg-mustard-soft text-mustard-ink',
                                 )}
                               >
                                 {item.rate}
@@ -1037,7 +1037,7 @@ function SubmissionSuccess({
       <div className="grid size-14 place-items-center rounded-2xl bg-teal-soft text-teal">
         <CheckCircle2 className="size-7" />
       </div>
-      <span className="mt-3 rounded-full bg-mustard-soft px-3 py-0.5 text-xs font-semibold text-[#b9800f]">
+      <span className="mt-3 rounded-full bg-mustard-soft px-3 py-0.5 text-xs font-semibold text-mustard-ink">
         Order #{order.orderCode || order.id} · Pending Artist Review
       </span>
       <h3 className="mt-2 font-display text-3xl font-semibold text-ink">Brief Sent to Meru!</h3>
