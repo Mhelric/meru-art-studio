@@ -1,7 +1,8 @@
 import { motion, useReducedMotion, type HTMLMotionProps } from 'framer-motion';
+import { EASE_INK } from '@/lib/motion';
 
-/** Shared easing — slow, confident "expo out" used across the site. */
-export const EASE = [0.22, 1, 0.36, 1] as const;
+/** Shared easing — calm, confident "expo out" used across the site. */
+export const EASE = EASE_INK;
 
 interface RevealProps extends HTMLMotionProps<'div'> {
   delay?: number;
@@ -10,24 +11,22 @@ interface RevealProps extends HTMLMotionProps<'div'> {
   immediate?: boolean;
 }
 
-/** Fade + rise + un-blur. The core motion primitive of the site, respecting user reduced motion preferences. */
-export function Reveal({ delay = 0, y = 24, immediate = false, children, ...rest }: RevealProps) {
+/** Crisp fade + rise + subtle scale settle. No heavy blur stalls. */
+export function Reveal({ delay = 0, y = 18, immediate = false, children, ...rest }: RevealProps) {
   const shouldReduceMotion = useReducedMotion();
 
   if (shouldReduceMotion) {
-    return (
-      <div {...(rest as any)}>
-        {children}
-      </div>
-    );
+    return <div {...(rest as any)}>{children}</div>;
   }
 
-  const target = { opacity: 1, y: 0, filter: 'blur(0px)' };
+  const target = { opacity: 1, y: 0, scale: 1 };
   return (
     <motion.div
-      initial={{ opacity: 0, y, filter: 'blur(8px)' }}
-      {...(immediate ? { animate: target } : { whileInView: target, viewport: { once: true, margin: '-80px' } })}
-      transition={{ duration: 0.9, delay, ease: EASE }}
+      initial={{ opacity: 0, y, scale: 0.99 }}
+      {...(immediate
+        ? { animate: target }
+        : { whileInView: target, viewport: { once: true, margin: '-60px' } })}
+      transition={{ duration: 0.65, delay, ease: EASE_INK }}
       {...rest}
     >
       {children}
@@ -36,7 +35,17 @@ export function Reveal({ delay = 0, y = 24, immediate = false, children, ...rest
 }
 
 /** Splits a string into words that rise in one after another, respecting reduced motion. */
-export function WordReveal({ text, className, delay = 0, stagger = 0.06 }: { text: string; className?: string; delay?: number; stagger?: number }) {
+export function WordReveal({
+  text,
+  className,
+  delay = 0,
+  stagger = 0.045,
+}: {
+  text: string;
+  className?: string;
+  delay?: number;
+  stagger?: number;
+}) {
   const shouldReduceMotion = useReducedMotion();
 
   if (shouldReduceMotion) {
@@ -49,9 +58,9 @@ export function WordReveal({ text, className, delay = 0, stagger = 0.06 }: { tex
         <span key={i} aria-hidden className="inline-block overflow-hidden pb-[0.1em] align-bottom">
           <motion.span
             className="inline-block"
-            initial={{ y: '110%', opacity: 0 }}
+            initial={{ y: '105%', opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
-            transition={{ duration: 0.9, delay: delay + i * stagger, ease: EASE }}
+            transition={{ duration: 0.65, delay: delay + i * stagger, ease: EASE_INK }}
           >
             {word}
             {'\u00A0'}

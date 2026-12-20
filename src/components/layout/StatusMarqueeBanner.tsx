@@ -35,12 +35,12 @@ export function StatusMarqueeBanner() {
       onClick={handleClick}
       className={cn(
         'group flex w-full items-center justify-center gap-2 px-4 py-1.5 text-center text-xs font-semibold transition-colors sm:text-[13px]',
-        statusInfo.isOpen && 'bg-ink text-white hover:bg-[#2c2552]',
+        statusInfo.isOpen && 'bg-ink text-white hover:bg-[oklch(0.30_0.068_286)]',
         statusInfo.isWaitlist && 'bg-mustard-soft text-mustard-ink hover:bg-mustard/25',
         statusInfo.isClosed && 'bg-coral-soft text-coral hover:bg-coral/15',
       )}
     >
-      <span className={cn('size-1.5 shrink-0 rounded-full', statusInfo.isOpen ? 'bg-[#7fe0c6]' : statusInfo.dotColor)} aria-hidden />
+      <span className={cn('size-1.5 shrink-0 rounded-full', statusInfo.isOpen ? 'bg-[oklch(0.84_0.11_168)]' : statusInfo.dotColor)} aria-hidden />
       <span className="truncate">{message}</span>
       <span className="hidden shrink-0 underline decoration-current/40 underline-offset-4 group-hover:decoration-current sm:inline">
         {action}

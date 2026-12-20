@@ -185,8 +185,8 @@ export function OrderChatWidget({
                       <h4 className="font-display text-xs font-bold text-ink sm:text-sm">
                         {isArtistAdmin ? `Client Chat · #${orderDisplayCode}` : `Order Chat · #${orderDisplayCode}`}
                       </h4>
-                      <span className="inline-flex items-center gap-1 rounded-full bg-teal-soft px-1.5 py-0.5 text-[9px] font-semibold text-teal sm:text-[10px]">
-                        <span className="size-1.5 rounded-full bg-teal animate-pulse" /> Live
+                      <span className="inline-flex items-center gap-1 rounded-md bg-teal-soft px-1.5 py-0.5 text-[10px] font-semibold text-teal">
+                        <span className="size-1.5 rounded-full bg-teal" /> Live
                       </span>
                     </div>
                     <p className="truncate text-[10px] text-ink-mute sm:text-[11px] max-w-[200px]">
@@ -398,11 +398,10 @@ export function OrderChatWidget({
                   ? `Chat with ${clientDisplayName} (${orderDisplayCode})`
                   : 'Chat with Meru'
               }
-              className="fixed right-4 bottom-20 z-40 group flex size-12 items-center justify-center rounded-full border-2 border-paper bg-ink shadow-2xl transition-all hover:bg-coral hover:scale-105 active:scale-95 sm:right-6 sm:bottom-6 sm:h-12 sm:w-auto sm:px-4"
+              className="tactile-btn fixed right-4 bottom-20 z-40 group flex size-12 items-center justify-center rounded-xl border border-ink/15 bg-ink shadow-xl hover:bg-coral sm:right-6 sm:bottom-6 sm:h-12 sm:w-auto sm:px-4"
             >
-              <span className="relative flex size-2.5">
-                <span className="absolute inline-flex size-full animate-ping rounded-full bg-teal opacity-75" />
-                <span className="relative inline-flex size-2.5 rounded-full bg-teal" />
+              <span className="relative flex size-2">
+                <span className="relative inline-flex size-2 rounded-full bg-[#8cf0df]" />
               </span>
               <MessageSquare className="size-5 text-mustard sm:ml-2" />
               <span className="hidden sm:inline sm:ml-2 text-xs font-semibold text-white whitespace-nowrap">

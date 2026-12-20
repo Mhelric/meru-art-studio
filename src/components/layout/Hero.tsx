@@ -1,24 +1,32 @@
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useScroll, useTransform } from 'framer-motion';
 import { ArrowDownRight, PenLine } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ARTIST, PORTFOLIO } from '@/data/artist';
 import { useStudio } from '@/context/StudioContext';
 import { ArtImage } from '@/components/portfolio/ArtImage';
 import { StudioStatusBadge } from '@/components/ui/StudioStatusBadge';
-import { EASE, Reveal } from '@/components/ui/Reveal';
+import { Reveal } from '@/components/ui/Reveal';
+import { EASE_INK, SPRING_TACTILE, TAP_DETENT } from '@/lib/motion';
 import { ACCENT_CLASSES, TIER_ACCENT, formatMoney, getTier } from '@/lib/utils';
 import { scrollToTarget } from '@/lib/smoothScroll';
 import type { PortfolioItem } from '@/types';
 
 /**
- * Editorial split hero inspired by nicolearoberts.com —
- * Mobile-first: shows the greeting badge, headline, and an immediate artwork
- * showcase strip right above the fold before the secondary details.
+ * Editorial split hero with tactile buttons, spring-driven rotating phrase,
+ * and subtle scroll-linked counter-parallax on the desktop art columns.
  */
 export function Hero() {
   const { openLightbox, openDrawer } = useStudio();
   const [phraseIdx, setPhraseIdx] = useState(0);
   const [expandedTagline, setExpandedTagline] = useState(false);
+  const heroRef = useRef<HTMLElement | null>(null);
+
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ['start start', 'end start'],
+  });
+  const colAY = useTransform(scrollYProgress, [0, 1], [0, -34]);
+  const colBY = useTransform(scrollYProgress, [0, 1], [0, 28]);
 
   useEffect(() => {
     const id = window.setInterval(() => {
@@ -38,30 +46,33 @@ export function Hero() {
   };
 
   return (
-    <section className="relative min-h-[calc(100vh-4.5rem)] flex flex-col justify-center pt-[104px] pb-6 sm:pt-32 sm:pb-10 lg:pt-16 lg:pb-8">
+    <section
+      ref={heroRef}
+      className="relative flex min-h-[calc(100vh-4.5rem)] flex-col justify-center pt-[112px] pb-6 sm:pt-32 sm:pb-10 lg:pt-28 lg:pb-8"
+    >
       <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
         {/* Left editorial column */}
         <div className="min-w-0 lg:col-span-6">
           <Reveal immediate>
-            <div className="inline-flex items-center gap-2 rounded-full border border-line bg-paper py-1.5 pr-3.5 pl-2 shadow-2xs sm:gap-2.5 sm:py-2 sm:pr-4 sm:pl-2.5">
-              <img src="/brand/mark-192.png" alt="" className="size-6 rounded-full border border-line object-cover sm:size-7" />
-              <span className="text-xs font-semibold text-ink sm:text-sm">Welcome! I’m {ARTIST.nickname}</span>
+            <div className="inline-flex items-center gap-2 rounded-xl border border-line bg-paper py-1.5 pr-3 pl-2 shadow-[0_1px_0_oklch(1_0_0/0.9)_inset,0_2px_0_oklch(0.244_0.066_286/0.04)] sm:gap-2.5 sm:py-2 sm:pr-3.5 sm:pl-2.5">
+              <img src="/brand/mark-192.png" alt="" className="size-6 rounded-lg border border-line object-cover sm:size-7" />
+              <span className="text-xs font-semibold text-ink sm:text-sm">I’m {ARTIST.nickname}</span>
               <StudioStatusBadge size="sm" />
             </div>
           </Reveal>
 
           <div className="mt-4 sm:mt-6">
-            <h1 className="font-display text-[30px] leading-[1.12] font-bold tracking-[-0.035em] text-ink sm:text-[46px] sm:leading-[1.06] lg:text-[54px] lg:leading-[1.04]">
+            <h1 className="font-display text-[32px] leading-[1.1] font-bold tracking-[-0.035em] text-ink sm:text-[46px] sm:leading-[1.06] lg:text-[54px] lg:leading-[1.04]">
               <span className="block">I bring your characters</span>
               <span className="block">to life through</span>
-              <span className="relative block h-[1.2em] overflow-hidden whitespace-nowrap">
+              <span className="relative block h-[1.22em] overflow-hidden whitespace-nowrap">
                 <AnimatePresence mode="wait">
                   <motion.span
                     key={phraseIdx}
-                    initial={{ y: '80%', opacity: 0, filter: 'blur(6px)' }}
-                    animate={{ y: 0, opacity: 1, filter: 'blur(0px)' }}
-                    exit={{ y: '-80%', opacity: 0, filter: 'blur(6px)' }}
-                    transition={{ duration: 0.55, ease: EASE }}
+                    initial={{ y: '75%', opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    exit={{ y: '-75%', opacity: 0 }}
+                    transition={{ duration: 0.42, ease: EASE_INK }}
                     className="marker inline-block text-ink"
                   >
                     {ARTIST.rotating[phraseIdx]}.
@@ -71,15 +82,13 @@ export function Hero() {
             </h1>
           </div>
 
-          {/* Tagline: Minimal expandable text on mobile, full on desktop */}
-          <Reveal immediate delay={0.25}>
-            <div className="mt-3.5 sm:mt-5 max-w-xl">
-              {/* Mobile tap-to-expand: minimal, pure text without box or white background */}
+          <Reveal immediate delay={0.14}>
+            <div className="mt-3.5 max-w-xl sm:mt-5">
               <div className="sm:hidden">
                 <button
                   type="button"
                   onClick={() => setExpandedTagline((prev) => !prev)}
-                  className="block text-left text-xs leading-relaxed text-ink-soft cursor-pointer select-none transition-colors hover:text-ink active:opacity-80"
+                  className="block text-left text-xs leading-relaxed text-ink-soft transition-colors select-none hover:text-ink active:opacity-80"
                   aria-expanded={expandedTagline}
                 >
                   <span>Soft, expressive anime illustrations, chibis & clean graphics</span>
@@ -90,10 +99,10 @@ export function Hero() {
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        transition={{ duration: 0.25, ease: EASE }}
+                        transition={{ duration: 0.22, ease: EASE_INK }}
                         className="inline"
                       >
-                        {' '}— made just for you. Tap any artwork to inspect it closely, or choose a tier below with live USD & PHP rates.
+                        {' '}— tap any artwork to inspect it closely, or choose a style below with USD & PHP rates.
                       </motion.span>
                     ) : (
                       <motion.span
@@ -101,56 +110,61 @@ export function Hero() {
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        className="text-coral/80 font-medium ml-0.5 inline"
+                        className="ml-0.5 inline font-medium text-coral/80"
                       >
-                        ...
+                        … more
                       </motion.span>
                     )}
                   </AnimatePresence>
                 </button>
               </div>
 
-              {/* Desktop full view */}
-              <p className="hidden sm:block text-sm leading-relaxed text-ink-soft sm:text-[17px]">
+              <p className="hidden text-sm leading-relaxed text-ink-soft sm:block sm:text-[17px]">
                 {ARTIST.tagline} Tap any piece to see it up close, then pick a style below — prices show in USD or PHP.
               </p>
             </div>
           </Reveal>
 
-          {/* Primary CTAs: Full-width Commission Now on top, side-by-side Portfolio & Rules underneath (matching mobile & desktop reference) */}
-          <Reveal immediate delay={0.35}>
-            <div className="mt-5 sm:mt-7 max-w-md w-full flex flex-col gap-2.5 sm:gap-3">
-              <button
+          {/* Primary tactile CTAs */}
+          <Reveal immediate delay={0.22}>
+            <div className="mt-5 flex w-full max-w-md flex-col gap-2.5 sm:mt-7 sm:gap-3">
+              <motion.button
                 type="button"
+                whileTap={TAP_DETENT}
+                transition={SPRING_TACTILE}
                 onClick={() => openDrawer()}
-                className="group relative flex w-full items-center justify-center gap-2 rounded-full bg-coral px-7 py-3.5 sm:py-4 text-sm sm:text-base font-bold text-white transition-colors duration-200 hover:bg-ink active:scale-[0.98]"
+                className="tactile-btn group relative flex w-full items-center justify-center gap-2 rounded-xl bg-coral px-7 py-3.5 text-sm font-bold text-white hover:bg-ink sm:py-4 sm:text-base"
               >
-                <PenLine className="size-4.5 text-white" aria-hidden />
+                <PenLine className="size-4.5 text-white transition-transform duration-200 group-hover:rotate-[-8deg]" aria-hidden />
                 <span>Request a commission</span>
-              </button>
+              </motion.button>
 
-              <div className="grid grid-cols-2 gap-2.5 sm:gap-3 w-full">
-                <button
+              <div className="grid w-full grid-cols-2 gap-2.5 sm:gap-3">
+                <motion.button
                   type="button"
+                  whileTap={TAP_DETENT}
+                  transition={SPRING_TACTILE}
                   onClick={() => scrollToTarget('#gallery', 0)}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-full border border-line bg-paper px-4 py-3 sm:py-3.5 text-xs sm:text-sm font-semibold text-ink shadow-2xs transition-colors hover:border-ink/40 hover:bg-cream"
+                  className="tactile-paper inline-flex items-center justify-center gap-1.5 rounded-xl border border-line bg-paper px-4 py-3 text-xs font-semibold text-ink hover:border-ink/35 hover:bg-cream sm:py-3.5 sm:text-sm"
                 >
-                  <span>See all {PORTFOLIO.length} pieces</span>
-                  <ArrowDownRight className="size-3.5 sm:size-4 shrink-0" />
-                </button>
-                <button
+                  <span>All {PORTFOLIO.length} pieces</span>
+                  <ArrowDownRight className="size-3.5 shrink-0 sm:size-4" />
+                </motion.button>
+                <motion.button
                   type="button"
+                  whileTap={TAP_DETENT}
+                  transition={SPRING_TACTILE}
                   onClick={() => scrollToTarget('#pricing', 0)}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-full border border-line bg-paper px-4 py-3 sm:py-3.5 text-xs sm:text-sm font-semibold text-ink shadow-2xs transition-colors hover:border-ink/40 hover:bg-cream"
+                  className="tactile-paper inline-flex items-center justify-center gap-1.5 rounded-xl border border-line bg-paper px-4 py-3 text-xs font-semibold text-ink hover:border-ink/35 hover:bg-cream sm:py-3.5 sm:text-sm"
                 >
                   <span>Compare prices</span>
-                </button>
+                </motion.button>
               </div>
             </div>
           </Reveal>
 
           {/* Mobile immediate art showcase strip */}
-          <Reveal immediate delay={0.45} className="mt-7 w-full overflow-hidden lg:hidden">
+          <Reveal immediate delay={0.3} className="mt-7 w-full overflow-hidden lg:hidden">
             <div className="mask-fade-x overflow-hidden py-1">
               <div
                 className="flex w-max animate-marquee-x gap-3 active:[animation-play-state:paused]"
@@ -171,11 +185,15 @@ export function Hero() {
           </Reveal>
         </div>
 
-        {/* Right live art showcase — desktop dual vertical marquee dynamically filling viewport */}
-        <Reveal immediate delay={0.2} className="hidden lg:col-span-6 lg:block">
-          <div className="mask-fade-y relative grid h-[calc(100vh-7rem)] min-h-[640px] max-h-[860px] grid-cols-2 gap-4 overflow-hidden pr-1">
-            <MarqueeColumn items={colA} direction="up" duration="44s" onSelect={openPiece} />
-            <MarqueeColumn items={colB} direction="down" duration="50s" onSelect={openPiece} />
+        {/* Right live art showcase — desktop dual vertical marquee with subtle scroll parallax */}
+        <Reveal immediate delay={0.12} className="hidden lg:col-span-6 lg:block">
+          <div className="mask-fade-y relative grid h-[calc(100vh-7rem)] min-h-[620px] max-h-[860px] grid-cols-2 gap-4 overflow-hidden pr-1">
+            <motion.div style={{ y: colAY }}>
+              <MarqueeColumn items={colA} direction="up" duration="46s" onSelect={openPiece} />
+            </motion.div>
+            <motion.div style={{ y: colBY }}>
+              <MarqueeColumn items={colB} direction="down" duration="52s" onSelect={openPiece} />
+            </motion.div>
           </div>
         </Reveal>
       </div>
@@ -227,12 +245,14 @@ function ShowcaseCard({
   const accent = ACCENT_CLASSES[TIER_ACCENT[item.tier]];
 
   return (
-    <button
+    <motion.button
       type="button"
+      whileTap={TAP_DETENT}
+      transition={SPRING_TACTILE}
       onClick={() => onSelect(item)}
-      className={`group card relative block overflow-hidden p-1.5 text-left transition-colors hover:border-ink/25 sm:p-2 ${className}`}
+      className={`group card tactile-card relative block overflow-hidden p-1.5 text-left hover:border-ink/30 sm:p-2 ${className}`}
     >
-      <div className={compact ? 'aspect-[4/5] overflow-hidden rounded-xl sm:rounded-2xl' : 'overflow-hidden rounded-2xl'}>
+      <div className={compact ? 'aspect-[4/5] overflow-hidden rounded-xl sm:rounded-2xl' : 'overflow-hidden rounded-xl sm:rounded-2xl'}>
         <ArtImage
           slug={item.slug}
           alt={item.title}
@@ -240,7 +260,11 @@ function ShowcaseCard({
           eager={eager}
           keepAspect={!compact}
           className={compact ? 'size-full' : undefined}
-          imgClassName={compact ? 'size-full object-cover object-top group-hover:scale-[1.04]' : 'group-hover:scale-[1.04]'}
+          imgClassName={
+            compact
+              ? 'size-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.04]'
+              : 'transition-transform duration-500 group-hover:scale-[1.04]'
+          }
         />
       </div>
       <div className="flex items-center justify-between gap-1.5 px-1.5 pt-2 pb-0.5 sm:px-2 sm:pt-2.5 sm:pb-1">
@@ -248,10 +272,10 @@ function ShowcaseCard({
           <p className="truncate font-display text-sm font-semibold text-ink sm:text-base">{item.title}</p>
           <p className="truncate text-[11px] text-ink-mute sm:text-xs">{tier.label}</p>
         </div>
-        <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium sm:px-2.5 sm:text-xs ${accent.soft} ${accent.text}`}>
+        <span className={`shrink-0 rounded-lg px-2 py-0.5 text-[11px] font-semibold tabular-nums sm:text-xs ${accent.soft} ${accent.text}`}>
           {formatMoney(tier.basePriceUsd, currency, studioSettings.usdToPhpRate)}
         </span>
       </div>
-    </button>
+    </motion.button>
   );
 }

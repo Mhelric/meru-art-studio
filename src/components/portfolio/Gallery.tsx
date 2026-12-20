@@ -6,7 +6,7 @@ import { useStudio } from '@/context/StudioContext';
 import { ACCENT_CLASSES, TIER_ACCENT, cn, formatMoney, getTier } from '@/lib/utils';
 import type { GalleryFilter } from '@/types';
 import { SectionHeading } from '@/components/ui/SectionHeading';
-import { EASE } from '@/components/ui/Reveal';
+import { EASE_INK, SPRING_INDICATOR, SPRING_LAYOUT, SPRING_TACTILE, TAP_DETENT } from '@/lib/motion';
 import { ArtImage } from './ArtImage';
 
 const FILTERS: { id: GalleryFilter; label: string }[] = [
@@ -30,15 +30,15 @@ export function Gallery() {
   }, []);
 
   return (
-    <section id="gallery" className="pt-6 sm:pt-10">
+    <section id="gallery" className="pt-8 sm:pt-12">
       <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end md:gap-6">
         <SectionHeading
           eyebrow="Gallery"
           title="Recent illustrations & graphics"
-          subtitle="Tap a piece to see it full size. Tap its price to request that style."
+          subtitle="Tap a piece to inspect it full size. Tap its price to request that style."
         />
 
-        {/* Filter pills — horizontal swipeable strip on mobile, wrap on desktop */}
+        {/* Filter bar — horizontal swipeable on mobile, crisp spring indicator */}
         <div
           role="tablist"
           aria-label="Filter portfolio"
@@ -47,36 +47,43 @@ export function Gallery() {
           {FILTERS.map((f) => {
             const active = galleryFilter === f.id;
             return (
-              <button
+              <motion.button
                 key={f.id}
                 role="tab"
+                type="button"
+                whileTap={TAP_DETENT}
+                transition={SPRING_TACTILE}
                 aria-selected={active}
                 onClick={() => setGalleryFilter(f.id)}
                 className={cn(
-                  'relative shrink-0 rounded-full px-3.5 py-2 text-xs font-medium whitespace-nowrap transition-colors sm:px-4 sm:text-sm',
-                  active ? 'text-white' : 'border border-line bg-paper text-ink-soft hover:border-ink/30 hover:text-ink',
+                  'relative shrink-0 rounded-xl px-3.5 py-2 text-xs font-semibold whitespace-nowrap transition-colors sm:px-4 sm:text-sm',
+                  active
+                    ? 'text-white'
+                    : 'border border-line bg-paper text-ink-soft shadow-[0_1px_0_oklch(0.244_0.066_286/0.04)] hover:border-ink/30 hover:text-ink',
                 )}
               >
                 {active && (
                   <motion.span
                     layoutId="filter-pill"
-                    className="absolute inset-0 rounded-full bg-ink"
-                    transition={{ type: 'spring', stiffness: 400, damping: 32 }}
+                    className="absolute inset-0 rounded-xl bg-ink shadow-[0_2px_8px_-3px_oklch(0.244_0.066_286/0.45)]"
+                    transition={SPRING_INDICATOR}
                   />
                 )}
                 <span className="relative flex items-center gap-1.5">
                   {f.label}
-                  <span className={cn('text-[11px]', active ? 'text-white/70' : 'text-ink-mute')}>{counts[f.id] ?? 0}</span>
+                  <span className={cn('text-[11px] tabular-nums', active ? 'text-white/70' : 'text-ink-mute')}>
+                    {counts[f.id] ?? 0}
+                  </span>
                 </span>
-              </button>
+              </motion.button>
             );
           })}
         </div>
       </div>
 
-      {/* Responsive masonry grid: 2 columns on phones so artwork is compact & scannable, 3 on lg */}
+      {/* Responsive masonry grid with spring reflow */}
       <LayoutGroup>
-        <motion.div layout className="columns-2 gap-3 sm:gap-5 lg:columns-3">
+        <motion.div layout transition={SPRING_LAYOUT} className="columns-2 gap-3 sm:gap-5 lg:columns-3">
           <AnimatePresence mode="popLayout">
             {items.map((item, i) => {
               const tier = tiers.find((t) => t.id === item.tier) ?? getTier(item.tier);
@@ -86,11 +93,16 @@ export function Gallery() {
                 <motion.article
                   key={item.id}
                   layout
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
+                  initial={{ opacity: 0, y: 16, scale: 0.97 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.95 }}
-                  transition={{ duration: 0.45, ease: EASE }}
-                  className="group card mb-3 break-inside-avoid overflow-hidden p-1.5 transition-colors hover:border-ink/25 sm:mb-5 sm:p-2.5"
+                  transition={{
+                    layout: SPRING_LAYOUT,
+                    opacity: { duration: 0.35, ease: EASE_INK },
+                    y: { duration: 0.42, ease: EASE_INK },
+                    scale: { duration: 0.35, ease: EASE_INK },
+                  }}
+                  className="group card tactile-card mb-3 break-inside-avoid overflow-hidden p-1.5 hover:border-ink/30 sm:mb-5 sm:p-2.5"
                 >
                   <button
                     type="button"
@@ -98,8 +110,13 @@ export function Gallery() {
                     aria-label={`Inspect ${item.title}`}
                     className="relative block w-full overflow-hidden rounded-xl text-left sm:rounded-2xl"
                   >
-                    <ArtImage slug={item.slug} alt={item.title} size="sm" imgClassName="group-hover:scale-[1.03]" />
-                    <span className="absolute top-2 right-2 grid size-7 place-items-center rounded-full border border-line bg-paper/90 text-ink opacity-0 backdrop-blur transition-opacity duration-300 group-hover:opacity-100 sm:top-3 sm:right-3 sm:size-8">
+                    <ArtImage
+                      slug={item.slug}
+                      alt={item.title}
+                      size="sm"
+                      imgClassName="transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.035]"
+                    />
+                    <span className="absolute top-2 right-2 grid size-7 translate-y-1 place-items-center rounded-lg border border-line bg-paper/92 text-ink opacity-0 shadow-xs backdrop-blur transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100 sm:top-3 sm:right-3 sm:size-8">
                       <ArrowUpRight className="size-3.5 sm:size-4" />
                     </span>
                   </button>
@@ -109,18 +126,20 @@ export function Gallery() {
                       {item.title}
                     </h3>
                     <div className="mt-2 flex flex-wrap items-center justify-between gap-1.5">
-                      <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold ${accent.soft} ${accent.text}`}>
+                      <span className={`inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-[11px] font-semibold ${accent.soft} ${accent.text}`}>
                         <span className={`size-1.5 rounded-full ${accent.dot}`} />
                         {tier.label}
                       </span>
-                      <button
+                      <motion.button
                         type="button"
+                        whileTap={TAP_DETENT}
+                        transition={SPRING_TACTILE}
                         onClick={() => commissionTier(item.tier)}
                         title={`Request a ${tier.label} commission (${priceLabel})`}
-                        className="inline-flex shrink-0 items-center gap-1 rounded-full border border-line bg-canvas px-2.5 py-1 text-[11px] font-bold text-ink transition-colors hover:border-coral hover:bg-coral hover:text-white sm:text-xs"
+                        className="tactile-paper inline-flex shrink-0 items-center gap-1 rounded-lg border border-line bg-canvas px-2.5 py-1 text-[11px] font-bold tabular-nums text-ink hover:border-coral hover:bg-coral hover:text-white sm:text-xs"
                       >
                         From {priceLabel}
-                      </button>
+                      </motion.button>
                     </div>
                   </div>
                 </motion.article>

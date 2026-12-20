@@ -344,13 +344,13 @@ export function PipelineTab({
               >
                 {req.hasRequest && (
                   <span
-                    className="size-2 rounded-full bg-coral animate-pulse"
+                    className="size-2 rounded-full bg-coral"
                     title="Client requested cancellation"
                   />
                 )}
                 {hasPendingRevision && (
                   <span
-                    className="size-2 rounded-full bg-mustard animate-pulse"
+                    className="size-2 rounded-full bg-mustard"
                     title="Revision requested by client"
                   />
                 )}
@@ -409,7 +409,7 @@ export function PipelineTab({
                   <span>{item.label}</span>
 
                   {hasCancelAlert && (
-                    <span className="grid size-4 place-items-center rounded-full bg-coral text-[9px] font-bold text-white animate-pulse">
+                    <span className="grid size-4 place-items-center rounded-md bg-coral text-[9px] font-bold text-white">
                       !
                     </span>
                   )}

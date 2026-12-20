@@ -1,9 +1,11 @@
+import { motion } from 'framer-motion';
 import { useState } from 'react';
 import { ARTIST, SOCIALS } from '@/data/artist';
 import { BrandIcon } from '@/components/ui/BrandIcon';
 import { PrivacyPolicyModal } from '@/components/legal/PrivacyPolicyModal';
 import { useStudio } from '@/context/StudioContext';
 import { NAV } from '@/components/layout/NavBar';
+import { SPRING_TACTILE, TAP_DETENT } from '@/lib/motion';
 import type { TabId } from '@/types';
 
 export function Footer() {
@@ -17,7 +19,7 @@ export function Footer() {
 
   return (
     <>
-      <footer className="mt-16 border-t border-line bg-paper px-4 pt-12 pb-28 sm:mt-28 sm:pl-20 lg:px-20 lg:pb-12">
+      <footer className="mt-16 border-t border-line bg-paper px-4 pt-12 pb-28 sm:mt-24 sm:pl-20 lg:px-20 lg:pb-12">
         <div className="mx-auto grid max-w-6xl gap-10 sm:grid-cols-[1.4fr_1fr_1fr]">
           <div className="max-w-sm">
             <div className="flex items-center gap-2.5">
@@ -27,13 +29,15 @@ export function Footer() {
             <p className="mt-3 text-sm text-ink-soft">
               Anime illustrations, chibis and graphics, drawn one commission at a time.
             </p>
-            <button
+            <motion.button
               type="button"
+              whileTap={TAP_DETENT}
+              transition={SPRING_TACTILE}
               onClick={() => openDrawer()}
-              className="mt-5 rounded-full bg-ink px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-coral"
+              className="tactile-btn mt-5 rounded-xl bg-ink px-5 py-2.5 text-sm font-bold text-white hover:bg-coral"
             >
               Request a commission
-            </button>
+            </motion.button>
           </div>
 
           <nav aria-label="Footer">
@@ -41,13 +45,22 @@ export function Footer() {
             <ul className="mt-3 space-y-2 text-sm">
               {NAV.filter((n) => n.id !== 'admin' || isArtistAdmin).map((n) => (
                 <li key={n.id}>
-                  <button type="button" onClick={() => go(n.id)} className="text-ink-soft transition-colors hover:text-coral">
+                  <button
+                    type="button"
+                    onClick={() => go(n.id)}
+                    className="tactile-press inline-block text-ink-soft transition-colors hover:translate-x-0.5 hover:text-coral"
+                  >
                     {n.label}
                   </button>
                 </li>
               ))}
               <li>
-                <a href="/privacy.html" target="_blank" rel="noopener noreferrer" className="text-ink-soft transition-colors hover:text-coral">
+                <a
+                  href="/privacy.html"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-block text-ink-soft transition-all hover:translate-x-0.5 hover:text-coral"
+                >
                   Privacy policy
                 </a>
               </li>
@@ -63,7 +76,7 @@ export function Footer() {
                     href={s.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 text-ink-soft transition-colors hover:text-coral"
+                    className="inline-flex items-center gap-2 text-ink-soft transition-all hover:translate-x-0.5 hover:text-coral"
                   >
                     <BrandIcon id={s.id} className="size-4" />
                     {s.label}
@@ -82,7 +95,7 @@ export function Footer() {
               href="https://mhelric.vercel.app"
               target="_blank"
               rel="noopener noreferrer"
-              className="font-semibold text-ink underline decoration-line underline-offset-4 hover:decoration-coral"
+              className="font-semibold text-ink underline decoration-line underline-offset-4 transition-colors hover:decoration-coral"
             >
               mhelric
             </a>

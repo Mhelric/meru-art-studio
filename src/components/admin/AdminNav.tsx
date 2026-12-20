@@ -94,7 +94,7 @@ export function AdminNav({
       label: 'Inbox',
       icon: MessageSquare,
       badge: counts.unreadMessages,
-      badgeColor: 'bg-coral text-white font-bold animate-pulse motion-reduce:animate-none',
+      badgeColor: 'bg-coral text-white font-bold',
     },
     {
       id: 'pipeline',
@@ -108,7 +108,7 @@ export function AdminNav({
       label: 'Briefs',
       icon: FileText,
       badge: counts.briefs,
-      badgeColor: 'bg-mustard text-ink font-bold animate-pulse motion-reduce:animate-none',
+      badgeColor: 'bg-mustard text-ink font-bold',
     },
     {
       id: 'settings',
@@ -221,8 +221,8 @@ export function AdminNav({
       onKeyDown={handleKeyDown}
       className="flex w-full flex-col gap-1.5 rounded-2xl border border-line bg-paper/90 p-2 shadow-xs backdrop-blur"
     >
-      <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-ink-mute">
-        Admin Console
+      <div className="px-3 py-1.5 text-[11px] font-bold text-ink-mute">
+        Admin console
       </div>
 
       {tabs.map((tab) => {
