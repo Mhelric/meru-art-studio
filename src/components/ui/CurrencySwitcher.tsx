@@ -1,5 +1,8 @@
+import { motion } from 'framer-motion';
 import { ArrowLeftRight } from 'lucide-react';
+import { useId, useState } from 'react';
 import { useStudio } from '@/context/StudioContext';
+import { SPRING_INDICATOR, SPRING_TACTILE, TAP_DETENT } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 import type { Currency } from '@/types';
 
@@ -15,6 +18,8 @@ export function CurrencySwitcher({
   showRate = false,
 }: CurrencySwitcherProps) {
   const { currency, setCurrency, toggleCurrency, studioSettings, showToast } = useStudio();
+  const layoutId = useId();
+  const [spinCount, setSpinCount] = useState(0);
 
   const handleSelect = (next: Currency) => {
     if (next !== currency) {
@@ -28,6 +33,7 @@ export function CurrencySwitcher({
   };
 
   const handleToggle = () => {
+    setSpinCount((c) => c + 1);
     toggleCurrency();
     const next = currency === 'USD' ? 'PHP' : 'USD';
     showToast(
@@ -39,19 +45,27 @@ export function CurrencySwitcher({
 
   if (variant === 'compact') {
     return (
-      <button
+      <motion.button
         type="button"
+        whileTap={TAP_DETENT}
+        transition={SPRING_TACTILE}
         onClick={handleToggle}
         className={cn(
-          'inline-flex shrink-0 items-center gap-1 rounded-full border border-line bg-paper px-2.5 py-1 text-xs font-bold text-ink shadow-2xs transition-all hover:border-coral hover:bg-cream active:scale-95',
+          'tactile-paper inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-line bg-paper px-2.5 py-1 text-xs font-bold text-ink hover:border-coral hover:bg-cream',
           className,
         )}
         aria-label={`Current currency: ${currency}. Click to switch to ${currency === 'USD' ? 'PHP (₱)' : 'USD ($)'}`}
         title={`Click to toggle currency · 1 USD ≈ ₱${studioSettings.usdToPhpRate}`}
       >
-        <ArrowLeftRight className="size-3 text-coral stroke-[2.5]" />
+        <motion.span
+          animate={{ rotate: spinCount * 180 }}
+          transition={SPRING_TACTILE}
+          className="inline-flex"
+        >
+          <ArrowLeftRight className="size-3 stroke-[2.5] text-coral" />
+        </motion.span>
         <span>{currency === 'USD' ? '$ USD' : '₱ PHP'}</span>
-      </button>
+      </motion.button>
     );
   }
 
@@ -62,7 +76,7 @@ export function CurrencySwitcher({
         <button
           type="button"
           onClick={handleToggle}
-          className="text-[11px] font-bold text-coral underline underline-offset-2 hover:text-ink transition"
+          className="tactile-press text-[11px] font-bold text-coral underline underline-offset-2 transition-colors hover:text-ink"
         >
           Switch to {currency === 'USD' ? 'PHP (₱)' : 'USD ($)'}
         </button>
@@ -75,39 +89,38 @@ export function CurrencySwitcher({
       <div
         role="group"
         aria-label="Currency selection"
-        className="inline-flex items-center rounded-full border border-line bg-paper/95 p-0.5 shadow-2xs backdrop-blur-xs"
+        className="inline-flex items-center rounded-xl border border-line bg-paper/95 p-0.5 shadow-[0_1px_0_oklch(0.244_0.066_286/0.04)] backdrop-blur-xs"
       >
-        <button
-          type="button"
-          onClick={() => handleSelect('USD')}
-          aria-pressed={currency === 'USD'}
-          className={cn(
-            'relative rounded-full px-2.5 py-1 text-xs font-bold transition-all duration-200',
-            currency === 'USD'
-              ? 'bg-ink text-white shadow-2xs'
-              : 'text-ink-soft hover:bg-cream hover:text-ink',
-          )}
-        >
-          $ USD
-        </button>
-
-        <button
-          type="button"
-          onClick={() => handleSelect('PHP')}
-          aria-pressed={currency === 'PHP'}
-          className={cn(
-            'relative rounded-full px-2.5 py-1 text-xs font-bold transition-all duration-200',
-            currency === 'PHP'
-              ? 'bg-ink text-white shadow-2xs'
-              : 'text-ink-soft hover:bg-cream hover:text-ink',
-          )}
-        >
-          ₱ PHP
-        </button>
+        {(['USD', 'PHP'] as const).map((code) => {
+          const active = currency === code;
+          return (
+            <motion.button
+              key={code}
+              type="button"
+              whileTap={TAP_DETENT}
+              transition={SPRING_TACTILE}
+              onClick={() => handleSelect(code)}
+              aria-pressed={active}
+              className={cn(
+                'relative rounded-lg px-2.5 py-1 text-xs font-bold transition-colors',
+                active ? 'text-white' : 'text-ink-soft hover:text-ink',
+              )}
+            >
+              {active && (
+                <motion.span
+                  layoutId={`currency-thumb-${layoutId}`}
+                  transition={SPRING_INDICATOR}
+                  className="absolute inset-0 rounded-lg bg-ink shadow-2xs"
+                />
+              )}
+              <span className="relative">{code === 'USD' ? '$ USD' : '₱ PHP'}</span>
+            </motion.button>
+          );
+        })}
       </div>
 
       {showRate && (
-        <span className="text-[11px] font-medium text-ink-mute">
+        <span className="text-[11px] font-medium tabular-nums text-ink-mute">
           1 USD ≈ ₱{studioSettings.usdToPhpRate}
         </span>
       )}

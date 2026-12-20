@@ -2,36 +2,37 @@
 
 /*
  * Design language: "sketchbook & marker".
- * Cool lavender sketch-paper canvas, the logo's deep indigo as ink, and a
- * marker-rose primary accent (the colour of a highlighter swipe). Secondary
- * marker colours (mustard, violet, teal) stay as tier / status accents only.
- * Token names are kept stable so every component inherits the new palette.
+ * Cool lavender sketch-paper canvas with subtle tactile grain, deep indigo ink,
+ * and a marker-rose primary accent. Secondary marker colours (mustard, violet,
+ * teal) stay strictly as tier / status accents.
+ * All palette tokens are authored in OKLCH for perceptual consistency.
  */
 @theme {
   --font-sans: 'Nunito', ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Bricolage Grotesque', 'Nunito', ui-sans-serif, sans-serif;
 
-  --color-canvas: #f6f5fb; /* sketch paper — page background */
-  --color-paper: #ffffff; /* cards */
-  --color-cream: #eeebf8; /* lavender wash — hover / tinted panels */
-  --color-line: #e2ddf0; /* pencil hairlines */
+  --color-canvas: oklch(0.972 0.011 290); /* cool sketch paper — page background */
+  --color-paper: oklch(1 0 0); /* crisp card stock */
+  --color-cream: oklch(0.946 0.022 292); /* lavender wash — hover / tinted panels */
+  --color-line: oklch(0.908 0.029 292); /* pencil hairline */
 
-  --color-ink: #1e1a3a; /* logo indigo — headings, primary buttons */
-  --color-ink-soft: #4a4566; /* body text */
-  --color-ink-mute: #7d7896; /* captions (AA on canvas) */
+  --color-ink: oklch(0.244 0.066 286); /* deep indigo ink — headings, primary actions */
+  --color-ink-soft: oklch(0.415 0.056 286); /* body text */
+  --color-ink-mute: oklch(0.585 0.044 287); /* captions (AA on canvas) */
 
-  --color-coral: #d9426f; /* marker rose — primary accent */
-  --color-coral-soft: #fce7ee;
-  --color-peach: #f0956a;
-  --color-mustard: #f0a62e;
-  --color-mustard-soft: #fef2da;
-  --color-mustard-ink: #8f6106; /* readable mustard text */
-  --color-lilac: #7a5ad8; /* marker violet */
-  --color-lilac-soft: #eee9fd;
-  --color-teal: #0d8a82;
-  --color-teal-soft: #dff3f1;
+  --color-coral: oklch(0.592 0.205 6); /* marker rose — primary accent */
+  --color-coral-soft: oklch(0.944 0.029 2);
+  --color-peach: oklch(0.752 0.132 45);
+  --color-mustard: oklch(0.778 0.155 72);
+  --color-mustard-soft: oklch(0.962 0.036 82);
+  --color-mustard-ink: oklch(0.505 0.118 72); /* readable mustard text */
+  --color-lilac: oklch(0.556 0.195 289); /* marker violet */
+  --color-lilac-soft: oklch(0.944 0.032 292);
+  --color-teal: oklch(0.556 0.108 188);
+  --color-teal-soft: oklch(0.948 0.027 186);
 
   --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring-snappy: cubic-bezier(0.32, 0.72, 0, 1);
 
   --animate-marquee-up: marquee-up var(--marquee-duration, 40s) linear infinite;
   --animate-marquee-down: marquee-down var(--marquee-duration, 40s) linear infinite;
@@ -67,9 +68,20 @@
     overflow: hidden;
   }
   body {
-    @apply overflow-x-hidden bg-canvas font-sans text-ink-soft antialiased;
+    @apply relative overflow-x-hidden bg-canvas font-sans text-ink-soft antialiased;
     font-size: 15.5px;
     line-height: 1.6;
+  }
+  /* Subtle sketch-paper tooth across the viewport (pointer-events none, ultra-low opacity) */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    pointer-events: none;
+    opacity: 0.026;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 200px 200px;
   }
   h1, h2, h3, h4 {
     @apply font-display text-ink;
@@ -85,31 +97,126 @@
   img {
     -webkit-user-drag: none;
   }
+  button:not(:disabled),
+  a[href] {
+    cursor: pointer;
+  }
 }
 
+/* Base card stock with crisp physical lip shadow */
 @utility card {
-  @apply rounded-3xl border border-line bg-paper;
+  @apply rounded-2xl border border-line bg-paper sm:rounded-3xl;
+  box-shadow:
+    0 1px 0 oklch(1 0 0 / 0.9) inset,
+    0 2px 0 oklch(0.244 0.066 286 / 0.035),
+    0 6px 20px -12px oklch(0.244 0.066 286 / 0.10);
+}
+
+/* Tactile pressable card hover lift + physical detent */
+@utility tactile-card {
+  transition:
+    transform 320ms var(--ease-spring-snappy),
+    box-shadow 320ms var(--ease-spring-snappy),
+    border-color 220ms ease;
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      0 1px 0 oklch(1 0 0 / 0.95) inset,
+      0 4px 0 oklch(0.244 0.066 286 / 0.045),
+      0 14px 30px -16px oklch(0.244 0.066 286 / 0.16);
+  }
+  &:active {
+    transform: translateY(0px) scale(0.992);
+    box-shadow:
+      0 1px 0 oklch(0.244 0.066 286 / 0.05) inset,
+      0 1px 0 oklch(0.244 0.066 286 / 0.03);
+  }
+}
+
+/* Tactile button detent with subtle ink-stock lip */
+@utility tactile-btn {
+  transition:
+    transform 240ms var(--ease-spring-snappy),
+    box-shadow 240ms var(--ease-spring-snappy),
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease;
+  box-shadow:
+    0 1px 0 oklch(1 0 0 / 0.18) inset,
+    0 2px 0 oklch(0.244 0.066 286 / 0.18),
+    0 6px 16px -10px oklch(0.244 0.066 286 / 0.35);
+  &:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow:
+      0 1px 0 oklch(1 0 0 / 0.22) inset,
+      0 3px 0 oklch(0.244 0.066 286 / 0.2),
+      0 10px 22px -12px oklch(0.244 0.066 286 / 0.42);
+  }
+  &:active:not(:disabled) {
+    transform: translateY(1px) scale(0.985);
+    box-shadow:
+      0 1px 0 oklch(0.1 0.03 286 / 0.18) inset,
+      0 1px 0 oklch(0.244 0.066 286 / 0.12);
+  }
+}
+
+/* Tactile secondary paper button */
+@utility tactile-paper {
+  transition:
+    transform 240ms var(--ease-spring-snappy),
+    box-shadow 240ms var(--ease-spring-snappy),
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease;
+  box-shadow:
+    0 1px 0 oklch(1 0 0 / 0.9) inset,
+    0 2px 0 oklch(0.244 0.066 286 / 0.05);
+  &:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow:
+      0 1px 0 oklch(1 0 0 / 0.95) inset,
+      0 3px 0 oklch(0.244 0.066 286 / 0.075),
+      0 8px 18px -12px oklch(0.244 0.066 286 / 0.16);
+  }
+  &:active:not(:disabled) {
+    transform: translateY(1px) scale(0.982);
+    box-shadow:
+      0 1px 2px oklch(0.244 0.066 286 / 0.06) inset,
+      0 0 0 oklch(0.244 0.066 286 / 0);
+  }
+}
+
+/* Subtle tactile tap scale for compact controls, icon buttons & pills */
+@utility tactile-press {
+  transition:
+    transform 200ms var(--ease-spring-snappy),
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
+  &:active:not(:disabled) {
+    transform: scale(0.95);
+  }
 }
 
 @utility chip {
-  @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-paper px-3 py-1 text-xs font-medium text-ink-soft;
+  @apply inline-flex items-center gap-1.5 rounded-lg border border-line bg-paper px-2.5 py-1 text-xs font-medium text-ink-soft;
 }
 
 @utility eyebrow {
-  @apply font-sans text-sm font-bold text-coral;
+  @apply inline-flex items-center gap-2 font-sans text-[13px] font-bold text-coral;
 }
 
 /* Marker-highlighter swipe behind a phrase (hero signature moment) */
 @utility marker {
   background-image: linear-gradient(
     100deg,
-    transparent 0.4em,
-    color-mix(in oklab, var(--color-coral) 26%, transparent) 0.5em,
-    color-mix(in oklab, var(--color-coral) 22%, transparent) calc(100% - 0.4em),
-    transparent calc(100% - 0.3em)
+    transparent 0.35em,
+    color-mix(in oklab, var(--color-coral) 24%, transparent) 0.45em,
+    color-mix(in oklab, var(--color-coral) 19%, transparent) calc(100% - 0.35em),
+    transparent calc(100% - 0.25em)
   );
   background-repeat: no-repeat;
-  background-size: 100% 0.62em;
+  background-size: 100% 0.6em;
   background-position: 0 88%;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
@@ -118,10 +225,10 @@
 
 /* Fade the edges of marquee tracks */
 @utility mask-fade-y {
-  mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent);
 }
 @utility mask-fade-x {
-  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
 }
 @utility no-scrollbar {
   -ms-overflow-style: none;
@@ -134,7 +241,7 @@
 /* Custom smooth scrollbar that seamlessly integrates with the studio aesthetic */
 .smooth-scrollbar {
   scrollbar-width: thin;
-  scrollbar-color: rgba(31, 22, 64, 0.25) transparent;
+  scrollbar-color: oklch(0.244 0.066 286 / 0.22) transparent;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
   touch-action: pan-y;
@@ -150,14 +257,14 @@
 }
 
 .smooth-scrollbar::-webkit-scrollbar-thumb {
-  background-color: rgba(31, 22, 64, 0.25);
+  background-color: oklch(0.244 0.066 286 / 0.22);
   border-radius: 9999px;
   border: 2px solid transparent;
   background-clip: padding-box;
 }
 
 .smooth-scrollbar::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(31, 22, 64, 0.45);
+  background-color: oklch(0.244 0.066 286 / 0.42);
 }
 
 .smooth-scrollbar::-webkit-scrollbar-button {

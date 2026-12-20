@@ -583,7 +583,7 @@ export function InboxTab({
                         </div>
 
                         {client.unreadCount > 0 && (
-                          <span className="shrink-0 rounded-full bg-coral px-1.5 py-0.5 text-[10px] font-bold text-white animate-pulse motion-reduce:animate-none">
+                          <span className="shrink-0 rounded-md bg-coral px-1.5 py-0.5 text-[10px] font-bold text-white">
                             {client.unreadCount}
                           </span>
                         )}
@@ -653,7 +653,7 @@ export function InboxTab({
                         </div>
 
                         {unread > 0 && (
-                          <span className="shrink-0 rounded-full bg-coral px-1.5 py-0.5 text-[10px] font-bold text-white animate-pulse motion-reduce:animate-none">
+                          <span className="shrink-0 rounded-md bg-coral px-1.5 py-0.5 text-[10px] font-bold text-white">
                             {unread}
                           </span>
                         )}
@@ -765,7 +765,7 @@ export function InboxTab({
                           </div>
 
                           {orderUnread > 0 && (
-                            <span className="grid size-4 shrink-0 place-items-center rounded-full bg-coral text-[9px] font-bold text-white animate-pulse">
+                            <span className="grid size-4 shrink-0 place-items-center rounded-md bg-coral text-[9px] font-bold text-white">
                               {orderUnread}
                             </span>
                           )}

@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { TOS } from '@/data/artist';
 import { cn } from '@/lib/utils';
-import { EASE } from '@/components/ui/Reveal';
+import { EASE_INK, SPRING_SHEET, SPRING_SNAPPY, SPRING_TACTILE, TAP_DETENT, TAP_ICON } from '@/lib/motion';
 import { lockScroll } from '@/lib/smoothScroll';
 
 const ICONS: Record<string, LucideIcon> = {
@@ -55,172 +55,185 @@ export function TosModal({
     }
   }, [isOpen]);
 
-  if (!isOpen) return null;
-
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-[100] flex items-center justify-center bg-ink/65 p-3 sm:p-5 backdrop-blur-sm overflow-y-auto">
+      {isOpen && (
         <motion.div
-          initial={{ opacity: 0, scale: 0.95, y: 12 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.95, y: 12 }}
-          transition={{ duration: 0.25, ease: EASE }}
-          onClick={(e) => e.stopPropagation()}
-          className="relative flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-3xl border border-line bg-paper shadow-2xl my-auto"
+          key="tos-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2 }}
+          onClick={onClose}
+          className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-ink/65 p-3 backdrop-blur-sm sm:p-5"
         >
-          {/* Header */}
-          <div className="relative border-b border-line bg-gradient-to-r from-cream via-paper to-cream px-5 py-4 sm:px-6 sm:py-5">
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Close Terms of Service modal"
-              className="absolute right-4 top-4 grid size-8 place-items-center rounded-full border border-line bg-paper text-ink-soft transition hover:border-ink hover:text-ink"
-            >
-              <X className="size-4" />
-            </button>
-
-            <span className="text-[11px] font-bold uppercase tracking-wider text-coral">
-              Studio Policy & Guidelines
-            </span>
-            <h3 className="font-display text-xl sm:text-2xl font-bold text-ink mt-0.5">
-              Payment, Refunds & Usage Rights
-            </h3>
-            <p className="text-xs text-ink-soft mt-1">
-              Clear, artist- and client-friendly policies so we both know what to expect at every stage.
-            </p>
-          </div>
-
-          {/* Scrollable TOS Accordion Body */}
-          <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-3">
-            {TOS.map((section) => {
-              const isOpen = openSection === section.id;
-              const Icon = ICONS[section.id] ?? FileText;
-
-              return (
-                <div
-                  key={section.id}
-                  className={cn(
-                    'rounded-2xl border border-line bg-canvas transition-colors overflow-hidden',
-                    isOpen && 'border-ink/25 bg-paper shadow-2xs',
-                  )}
-                >
-                  <button
-                    type="button"
-                    onClick={() => setOpenSection(isOpen ? null : section.id)}
-                    className="flex w-full items-center gap-3 p-3.5 sm:p-4 text-left"
-                  >
-                    <span
-                      className={cn(
-                        'grid size-8 sm:size-9 place-items-center rounded-xl transition-colors',
-                        isOpen ? 'bg-ink text-white' : 'bg-cream text-ink-soft',
-                      )}
-                    >
-                      <Icon className="size-4" />
-                    </span>
-                    <span className="flex-1 font-display text-base font-semibold text-ink">
-                      {section.title}
-                    </span>
-                    <ChevronDown
-                      className={cn(
-                        'size-4 text-ink-mute transition-transform duration-200',
-                        isOpen && 'rotate-180',
-                      )}
-                    />
-                  </button>
-
-                  <AnimatePresence initial={false}>
-                    {isOpen && (
-                      <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: 'auto', opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.25, ease: EASE }}
-                      >
-                        <div className="border-t border-line/70 px-4 pt-3 pb-4 sm:px-5">
-                          {section.id === 'refunds' && (
-                            <div className="mb-3 grid grid-cols-3 gap-2">
-                              {REFUND_STEPS.map((s) => (
-                                <div
-                                  key={s.stage}
-                                  className="rounded-xl border border-line bg-canvas p-2.5 text-center"
-                                >
-                                  <span
-                                    className={cn(
-                                      'inline-block rounded-full px-2 py-0.5 font-display text-sm font-bold',
-                                      s.tone,
-                                    )}
-                                  >
-                                    {s.refund}
-                                  </span>
-                                  <p className="mt-1 text-[10px] leading-tight text-ink-soft">
-                                    {s.stage}
-                                  </p>
-                                </div>
-                              ))}
-                            </div>
-                          )}
-
-                          <ul className="space-y-1.5 text-xs text-ink-soft">
-                            {section.points.map((p) => (
-                              <li key={p} className="flex gap-2">
-                                <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-coral" />
-                                <span>{p}</span>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Sticky Footer */}
-          <div className="border-t border-line bg-canvas p-4 sm:px-6 sm:py-4 flex flex-col sm:flex-row items-center justify-between gap-3">
-            <div className="text-left w-full sm:w-auto">
-              {isAccepted && acceptedAt ? (
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-teal">
-                  <ShieldCheck className="size-4" />
-                  <span>
-                    Agreed & Logged at{' '}
-                    {new Date(acceptedAt).toLocaleTimeString([], {
-                      hour: '2-digit',
-                      minute: '2-digit',
-                    })}
-                  </span>
-                </div>
-              ) : (
-                <p className="text-[11px] text-ink-mute">
-                  Acceptance is required to confirm scope and begin production.
-                </p>
-              )}
-            </div>
-
-            <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
-              <button
+          <motion.div
+            key="tos-dialog"
+            initial={{ opacity: 0, scale: 0.94, y: 16 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.95, y: 12 }}
+            transition={SPRING_SHEET}
+            onClick={(e) => e.stopPropagation()}
+            className="relative my-auto flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-3xl border border-line bg-paper shadow-[0_30px_80px_-24px_oklch(0.15_0.05_286/0.5)]"
+          >
+            {/* Header */}
+            <div className="relative border-b border-line bg-canvas px-5 py-4 sm:px-6 sm:py-5">
+              <motion.button
                 type="button"
+                whileTap={TAP_ICON}
+                transition={SPRING_TACTILE}
                 onClick={onClose}
-                className="rounded-full border border-line bg-paper px-4 py-2 text-xs font-medium text-ink-soft transition hover:text-ink"
+                aria-label="Close Terms of Service modal"
+                className="tactile-paper absolute top-4 right-4 grid size-8 place-items-center rounded-xl border border-line bg-paper text-ink-soft hover:border-ink/40 hover:text-ink"
               >
-                Close
-              </button>
+                <X className="size-4" />
+              </motion.button>
 
-              <button
-                type="button"
-                onClick={onAcceptAndClose}
-                className="flex items-center justify-center gap-1.5 rounded-full bg-ink px-5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-coral"
-              >
-                <Check className="size-3.5 text-mustard" strokeWidth={3} />
-                <span>
-                  {isAccepted ? 'Keep Agreed & Return' : 'I Have Read & Agree to TOS'}
-                </span>
-              </button>
+              <p className="eyebrow text-xs">
+                <span aria-hidden className="inline-block h-[2px] w-3.5 rounded-full bg-coral/70" />
+                <span>Studio policy</span>
+              </p>
+              <h3 className="mt-1 font-display text-xl font-bold text-ink sm:text-2xl">
+                Payment, refunds & usage rights
+              </h3>
+              <p className="mt-1 text-xs text-ink-soft">
+                Clear policies so we both know what to expect at every stage.
+              </p>
             </div>
-          </div>
+
+            {/* Scrollable TOS Accordion Body */}
+            <div className="smooth-scrollbar flex-1 space-y-2.5 overflow-y-auto p-4 sm:p-6">
+              {TOS.map((section) => {
+                const isOpenItem = openSection === section.id;
+                const Icon = ICONS[section.id] ?? FileText;
+
+                return (
+                  <div
+                    key={section.id}
+                    className={cn(
+                      'overflow-hidden rounded-2xl border border-line bg-canvas transition-colors',
+                      isOpenItem && 'border-ink/25 bg-paper shadow-2xs',
+                    )}
+                  >
+                    <motion.button
+                      type="button"
+                      whileTap={TAP_DETENT}
+                      transition={SPRING_TACTILE}
+                      onClick={() => setOpenSection(isOpenItem ? null : section.id)}
+                      className="flex w-full items-center gap-3 p-3.5 text-left sm:p-4"
+                    >
+                      <span
+                        className={cn(
+                          'grid size-8 place-items-center rounded-xl transition-colors sm:size-9',
+                          isOpenItem ? 'bg-ink text-white' : 'bg-cream text-ink-soft',
+                        )}
+                      >
+                        <Icon className="size-4" />
+                      </span>
+                      <span className="flex-1 font-display text-base font-semibold text-ink">
+                        {section.title}
+                      </span>
+                      <motion.span animate={{ rotate: isOpenItem ? 180 : 0 }} transition={SPRING_SNAPPY}>
+                        <ChevronDown className="size-4 text-ink-mute" />
+                      </motion.span>
+                    </motion.button>
+
+                    <AnimatePresence initial={false}>
+                      {isOpenItem && (
+                        <motion.div
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: 'auto', opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          transition={{ duration: 0.28, ease: EASE_INK }}
+                        >
+                          <div className="border-t border-line/70 px-4 pt-3 pb-4 sm:px-5">
+                            {section.id === 'refunds' && (
+                              <div className="mb-3 grid grid-cols-3 gap-2">
+                                {REFUND_STEPS.map((s) => (
+                                  <div
+                                    key={s.stage}
+                                    className="rounded-xl border border-line bg-canvas p-2.5 text-center"
+                                  >
+                                    <span
+                                      className={cn(
+                                        'inline-block rounded-lg px-2 py-0.5 font-display text-sm font-bold tabular-nums',
+                                        s.tone,
+                                      )}
+                                    >
+                                      {s.refund}
+                                    </span>
+                                    <p className="mt-1 text-[10px] leading-tight text-ink-soft">
+                                      {s.stage}
+                                    </p>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+
+                            <ul className="space-y-1.5 text-xs text-ink-soft">
+                              {section.points.map((p) => (
+                                <li key={p} className="flex gap-2">
+                                  <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-coral" />
+                                  <span>{p}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Sticky Footer */}
+            <div className="flex flex-col items-center justify-between gap-3 border-t border-line bg-canvas p-4 sm:flex-row sm:px-6 sm:py-4">
+              <div className="w-full text-left sm:w-auto">
+                {isAccepted && acceptedAt ? (
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-teal">
+                    <ShieldCheck className="size-4" />
+                    <span>
+                      Agreed at{' '}
+                      {new Date(acceptedAt).toLocaleTimeString([], {
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })}
+                    </span>
+                  </div>
+                ) : (
+                  <p className="text-[11px] text-ink-mute">
+                    Agreement is required before submitting your brief.
+                  </p>
+                )}
+              </div>
+
+              <div className="flex w-full items-center justify-end gap-2 sm:w-auto">
+                <motion.button
+                  type="button"
+                  whileTap={TAP_DETENT}
+                  transition={SPRING_TACTILE}
+                  onClick={onClose}
+                  className="tactile-paper rounded-xl border border-line bg-paper px-4 py-2 text-xs font-semibold text-ink-soft hover:text-ink"
+                >
+                  Close
+                </motion.button>
+
+                <motion.button
+                  type="button"
+                  whileTap={TAP_DETENT}
+                  transition={SPRING_TACTILE}
+                  onClick={onAcceptAndClose}
+                  className="tactile-btn flex items-center justify-center gap-1.5 rounded-xl bg-ink px-5 py-2 text-xs font-bold text-white hover:bg-coral"
+                >
+                  <Check className="size-3.5 text-[#8cf0df]" strokeWidth={3} />
+                  <span>{isAccepted ? 'Keep agreed & return' : 'I agree to the terms'}</span>
+                </motion.button>
+              </div>
+            </div>
+          </motion.div>
         </motion.div>
-      </div>
+      )}
     </AnimatePresence>
   );
 }

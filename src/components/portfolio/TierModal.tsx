@@ -27,7 +27,8 @@ import {
   getLocalFutureDate,
 } from '@/lib/utils';
 import { lockScroll } from '@/lib/smoothScroll';
-import { EASE } from '@/components/ui/Reveal';
+import { EASE_INK, SPRING_INDICATOR, SPRING_SHEET, SPRING_SNAPPY, SPRING_TACTILE, TAP_DETENT, TAP_ICON } from '@/lib/motion';
+import { RollingNumber } from '@/components/ui/MotionPrimitives';
 import { BrandIcon } from '@/components/ui/BrandIcon';
 import { StudioStatusBadge } from '@/components/ui/StudioStatusBadge';
 import { useStudioStatus } from '@/hooks/useStudioStatus';
@@ -306,12 +307,12 @@ export function TierModal() {
             ref={drawerRef}
             data-lenis-prevent
             tabIndex={-1}
-            initial={{ opacity: 0, scale: 0.96, y: 16 }}
+            initial={{ opacity: 0, scale: 0.94, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: 16 }}
-            transition={{ duration: 0.25, ease: EASE }}
+            exit={{ opacity: 0, scale: 0.95, y: 14 }}
+            transition={SPRING_SHEET}
             onClick={(e) => e.stopPropagation()}
-            className="flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-[28px] border border-line bg-paper shadow-2xl sm:max-w-xl sm:rounded-[32px] md:max-w-2xl lg:max-w-3xl"
+            className="flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-3xl border border-line bg-paper shadow-[0_30px_80px_-24px_oklch(0.15_0.05_286/0.5)] sm:max-w-xl md:max-w-2xl lg:max-w-3xl"
           >
             {/* Header: Title + Currency Switcher + Close */}
             <div className="flex items-center justify-between gap-2 px-4 pt-3.5 pb-2.5 sm:px-5 sm:pt-4">
@@ -324,44 +325,57 @@ export function TierModal() {
 
               <div className="flex items-center gap-1.5">
                 {!justSubmitted && (
-                  <div className="inline-flex rounded-full border border-line bg-canvas p-0.5 text-xs font-medium">
+                  <div className="inline-flex rounded-xl border border-line bg-canvas p-0.5 text-xs font-semibold">
                     {(['USD', 'PHP'] as const).map((c) => (
-                      <button
+                      <motion.button
                         key={c}
                         type="button"
+                        whileTap={TAP_DETENT}
+                        transition={SPRING_TACTILE}
                         onClick={() => updateDraft({ currency: c })}
                         className={cn(
-                          'rounded-full px-2.5 py-1 whitespace-nowrap transition-colors',
-                          currency === c ? 'bg-ink text-white' : 'text-ink-mute hover:text-ink',
+                          'relative rounded-lg px-2.5 py-1 whitespace-nowrap transition-colors',
+                          currency === c ? 'text-white' : 'text-ink-mute hover:text-ink',
                         )}
                       >
-                        {c === 'USD' ? '$ USD' : '₱ PHP'}
-                      </button>
+                        {currency === c && (
+                          <motion.span
+                            layoutId="drawer-currency-thumb"
+                            transition={SPRING_INDICATOR}
+                            className="absolute inset-0 rounded-lg bg-ink"
+                          />
+                        )}
+                        <span className="relative">{c === 'USD' ? '$ USD' : '₱ PHP'}</span>
+                      </motion.button>
                     ))}
                   </div>
                 )}
 
-                <button
+                <motion.button
                   type="button"
+                  whileTap={TAP_ICON}
+                  transition={SPRING_TACTILE}
                   onClick={closeDrawer}
                   aria-label="Close drawer"
-                  className="grid size-8 shrink-0 place-items-center rounded-full border border-line bg-canvas text-ink-soft transition hover:text-ink"
+                  className="tactile-paper grid size-8 shrink-0 place-items-center rounded-xl border border-line bg-canvas text-ink-soft hover:text-ink"
                 >
                   <X className="size-4" />
-                </button>
+                </motion.button>
               </div>
             </div>
 
-            {/* 3-Step Progress Pill Bar */}
+            {/* 3-Step Progress Bar */}
             {!justSubmitted && (
               <div className="grid grid-cols-3 gap-1.5 border-y border-line bg-canvas/80 px-4 py-2 sm:px-5">
                 {STEPS.map((s) => {
                   const active = drawerStep === s.id;
                   const done = drawerStep > s.id;
                   return (
-                    <button
+                    <motion.button
                       key={s.id}
                       type="button"
+                      whileTap={TAP_DETENT}
+                      transition={SPRING_TACTILE}
                       onClick={() => {
                         if (s.id < drawerStep || (s.id === 2 && drawerStep === 1)) {
                           setDrawerStep(s.id);
@@ -370,24 +384,31 @@ export function TierModal() {
                         }
                       }}
                       className={cn(
-                        'flex items-center justify-center gap-1 rounded-full py-1.5 text-[11px] font-medium whitespace-nowrap transition-all sm:text-xs',
+                        'relative flex items-center justify-center gap-1 rounded-xl py-1.5 text-[11px] font-semibold whitespace-nowrap transition-colors sm:text-xs',
                         active
-                          ? 'bg-ink text-white shadow-xs'
+                          ? 'text-white'
                           : done
                             ? 'bg-teal-soft text-teal'
                             : 'border border-line bg-paper text-ink-mute',
                       )}
                     >
-                      {done && <Check className="size-3 shrink-0" strokeWidth={3} />}
-                      <span>{s.label}</span>
-                    </button>
+                      {active && (
+                        <motion.span
+                          layoutId="drawer-step-pill"
+                          transition={SPRING_INDICATOR}
+                          className="absolute inset-0 rounded-xl bg-ink shadow-2xs"
+                        />
+                      )}
+                      {done && <Check className="relative size-3 shrink-0" strokeWidth={3} />}
+                      <span className="relative">{s.label}</span>
+                    </motion.button>
                   );
                 })}
               </div>
             )}
 
             {/* Step Body */}
-            <div data-lenis-prevent className="flex-1 overflow-y-auto overflow-x-hidden px-4 py-3.5 sm:px-5 sm:py-4">
+            <div data-lenis-prevent className="smooth-scrollbar flex-1 overflow-y-auto overflow-x-hidden px-4 py-3.5 sm:px-5 sm:py-4">
               {statusInfo.isClosed && !justSubmitted && (
                 <div className="mb-4 rounded-2xl border border-coral/30 bg-coral-soft p-3.5 text-xs text-coral">
                   <div className="flex items-center gap-2 font-semibold">
@@ -399,6 +420,14 @@ export function TierModal() {
                   </p>
                 </div>
               )}
+              <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={justSubmitted ? 'success' : `step-${drawerStep}`}
+                initial={{ opacity: 0, x: 14 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -14 }}
+                transition={{ duration: 0.22, ease: EASE_INK }}
+              >
               {justSubmitted ? (
                 <SubmissionSuccess
                   order={justSubmitted}
@@ -414,31 +443,40 @@ export function TierModal() {
                 />
               ) : drawerStep === 1 ? (
                 /* ================= STEP 1: STYLE & PRICING CALCULATOR ================= */
-                <div className="space-y-3.5 sm:space-y-4">
+                <div className="space-y-2.5 sm:space-y-3">
                   {/* 5-Tab Tier Grid */}
                   <div>
                     <span className="mb-1.5 block text-xs font-medium text-ink">Select Style Tier</span>
-                    <div className="grid grid-cols-5 gap-1">
+                    <div className="grid grid-cols-5 gap-1.5">
                       {tiers.map((t) => {
                         const active = t.id === tierId;
                         const shortName = t.id === 'chibi' ? 'Chibi' : t.label;
                         return (
-                          <button
+                          <motion.button
                             key={t.id}
                             type="button"
+                            whileTap={TAP_DETENT}
+                            transition={SPRING_TACTILE}
                             onClick={() => updateDraft({ tier: t.id })}
                             className={cn(
-                              'flex flex-col items-center justify-center rounded-xl py-1.5 text-center transition-all',
+                              'relative flex flex-col items-center justify-center rounded-xl py-2 text-center transition-colors',
                               active
-                                ? 'bg-ink text-white shadow-xs'
+                                ? 'text-white'
                                 : 'border border-line bg-canvas text-ink-soft hover:border-ink/30 hover:text-ink',
                             )}
                           >
-                            <span className="text-[11px] leading-tight font-medium">{shortName}</span>
-                            <span className={cn('mt-0.5 text-[10px] font-semibold', active ? 'text-mustard' : 'text-ink-mute')}>
+                            {active && (
+                              <motion.span
+                                layoutId="drawer-tier-pill"
+                                transition={SPRING_INDICATOR}
+                                className="absolute inset-0 rounded-xl bg-ink shadow-xs"
+                              />
+                            )}
+                            <span className="relative text-[11px] leading-tight font-semibold">{shortName}</span>
+                            <span className={cn('relative mt-0.5 text-[10px] font-semibold tabular-nums', active ? 'text-mustard' : 'text-ink-mute')}>
                               {formatRate(t.basePriceUsd)}
                             </span>
-                          </button>
+                          </motion.button>
                         );
                       })}
                     </div>
@@ -477,38 +515,50 @@ export function TierModal() {
                         </div>
 
                         {/* Character count stepper */}
-                        <div className="inline-flex items-center gap-1.5 rounded-full border border-line bg-paper px-2 py-0.5 text-xs">
-                          <button
+                        <div className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-paper px-2 py-1 text-xs shadow-2xs">
+                          <motion.button
                             type="button"
+                            whileTap={TAP_ICON}
+                            transition={SPRING_TACTILE}
                             onClick={() => updateDraft({ characterCount: Math.max(1, draft.characterCount - 1) })}
                             aria-label="Fewer characters"
-                            className="text-ink-mute hover:text-ink"
+                            className="grid size-5 place-items-center rounded-md text-ink-mute transition-colors hover:bg-cream hover:text-ink"
                           >
                             <Minus className="size-3" />
-                          </button>
-                          <span className="font-medium text-ink">{draft.characterCount} char</span>
-                          <button
+                          </motion.button>
+                          <span className="font-semibold text-ink">
+                            <RollingNumber value={draft.characterCount} /> char
+                          </span>
+                          <motion.button
                             type="button"
+                            whileTap={TAP_ICON}
+                            transition={SPRING_TACTILE}
                             onClick={() => updateDraft({ characterCount: Math.min(4, draft.characterCount + 1) })}
                             aria-label="More characters"
-                            className="text-ink-mute hover:text-ink"
+                            className="grid size-5 place-items-center rounded-md text-ink-mute transition-colors hover:bg-cream hover:text-ink"
                           >
                             <Plus className="size-3" />
-                          </button>
+                          </motion.button>
                         </div>
                       </div>
 
                       <p className="mt-1 line-clamp-1 text-xs text-ink-soft">{tier.description}</p>
                       <div className="mt-1.5 flex flex-wrap gap-1">
-                        {tier.includes.map((inc) => (
-                          <span
-                            key={inc}
-                            className="inline-flex items-center gap-1 rounded-md bg-paper px-1.5 py-0.5 text-[10px] font-medium text-ink-soft ring-1 ring-line"
-                          >
-                            <Check className="size-2.5 text-teal" strokeWidth={3} />
-                            {inc}
-                          </span>
-                        ))}
+                        {tier.includes.map((inc) => {
+                          const label =
+                            inc.toLowerCase() === '1 character' && draft.characterCount > 1
+                              ? `${draft.characterCount} characters`
+                              : inc;
+                          return (
+                            <span
+                              key={inc}
+                              className="inline-flex items-center gap-1 rounded-md bg-paper px-1.5 py-0.5 text-[10px] font-medium text-ink-soft ring-1 ring-line"
+                            >
+                              <Check className="size-2.5 text-teal" strokeWidth={3} />
+                              {label}
+                            </span>
+                          );
+                        })}
                       </div>
                     </div>
                   </div>
@@ -704,21 +754,21 @@ export function TierModal() {
                             type="button"
                             onClick={() => fileInputRef.current?.click()}
                             className={cn(
-                              'flex h-16 flex-1 min-w-[150px] items-center justify-center gap-2 rounded-xl border border-dashed px-3 text-xs font-medium transition',
+                              'flex h-16 flex-1 min-w-[150px] items-center justify-center gap-2 rounded-xl border border-dashed px-3 text-xs font-medium transition-colors',
                               isDragging
-                                ? 'border-coral bg-coral-soft text-coral font-bold animate-pulse'
+                                ? 'border-coral bg-coral-soft text-coral font-bold'
                                 : 'border-ink/30 bg-paper text-ink-soft hover:border-ink hover:bg-cream/60 hover:text-ink',
                             )}
                           >
                             {isDragging ? (
                               <>
-                                <Upload className="size-4 text-coral animate-bounce" />
-                                <span>Drop Images to Add!</span>
+                                <Upload className="size-4 text-coral" />
+                                <span>Drop images to add</span>
                               </>
                             ) : (
                               <>
                                 <ImagePlus className="size-4 text-coral" />
-                                <span>Add / Drag & Drop Images</span>
+                                <span>Add or drop images</span>
                               </>
                             )}
                           </button>
@@ -726,7 +776,7 @@ export function TierModal() {
                       </div>
 
                       {isDragging && (
-                        <p className="mt-2 text-center text-[11px] font-semibold text-coral animate-pulse">
+                        <p className="mt-2 text-center text-[11px] font-semibold text-coral">
                           Release to add reference images (PNG, JPG, WebP)
                         </p>
                       )}
@@ -747,7 +797,18 @@ export function TierModal() {
                             draft.tosAccepted ? 'border-ink bg-ink text-white' : 'border-ink/40 bg-paper group-hover:border-ink',
                           )}
                         >
-                          {draft.tosAccepted && <Check className="size-3.5" strokeWidth={3} />}
+                          <AnimatePresence initial={false}>
+                            {draft.tosAccepted && (
+                              <motion.span
+                                initial={{ scale: 0.4, opacity: 0 }}
+                                animate={{ scale: 1, opacity: 1 }}
+                                exit={{ scale: 0.4, opacity: 0 }}
+                                transition={SPRING_SNAPPY}
+                              >
+                                <Check className="size-3.5" strokeWidth={3} />
+                              </motion.span>
+                            )}
+                          </AnimatePresence>
                         </span>
                         <div className="text-xs leading-snug text-ink-soft">
                           <span className="font-semibold text-ink group-hover:text-coral transition-colors">
@@ -930,6 +991,8 @@ export function TierModal() {
                   </div>
                 </div>
               )}
+              </motion.div>
+              </AnimatePresence>
             </div>
 
             {/* Sticky Footer */}
@@ -942,10 +1005,10 @@ export function TierModal() {
                     </span>
                     <div className="flex items-baseline gap-1.5">
                       <span className="font-display text-2xl font-semibold text-ink sm:text-3xl">
-                        {formatRate(pricing.depositUsd)}
+                        <RollingNumber value={formatRate(pricing.depositUsd)} />
                       </span>
                       {draft.paymentSplit === '50_50' && (
-                        <span className="text-xs text-ink-mute">
+                        <span className="text-xs tabular-nums text-ink-mute">
                           of {formatRate(pricing.totalUsd)} total
                         </span>
                       )}
@@ -959,37 +1022,43 @@ export function TierModal() {
 
                 <div className="flex gap-2">
                   {drawerStep > 1 && (
-                    <button
+                    <motion.button
                       type="button"
+                      whileTap={TAP_DETENT}
+                      transition={SPRING_TACTILE}
                       onClick={() => setDrawerStep((drawerStep - 1) as DrawerStep)}
-                      className="inline-flex items-center justify-center gap-1 rounded-full border border-line bg-paper px-4 py-3 text-xs font-medium text-ink transition hover:bg-cream"
+                      className="tactile-paper inline-flex items-center justify-center gap-1 rounded-xl border border-line bg-paper px-4 py-3 text-xs font-semibold text-ink hover:bg-cream"
                     >
                       <ArrowLeft className="size-3.5" /> Back
-                    </button>
+                    </motion.button>
                   )}
 
                   {drawerStep === 1 && (
-                    <button
+                    <motion.button
                       type="button"
+                      whileTap={TAP_DETENT}
+                      transition={SPRING_TACTILE}
                       onClick={() => setDrawerStep(2)}
-                      className="flex flex-1 items-center justify-center gap-2 rounded-full bg-ink py-3 text-sm font-medium text-white transition-colors hover:bg-coral"
+                      className="tactile-btn flex flex-1 items-center justify-center gap-2 rounded-xl bg-ink py-3 text-sm font-bold text-white hover:bg-coral"
                     >
                       <Sparkles className="size-4 text-mustard" />
-                      Next: Brief & References
+                      <span>Next: Brief & references</span>
                       <ArrowRight className="size-4" />
-                    </button>
+                    </motion.button>
                   )}
 
                   {drawerStep === 2 && (
-                    <button
+                    <motion.button
                       type="button"
+                      whileTap={TAP_DETENT}
+                      transition={SPRING_TACTILE}
                       onClick={advanceFromStep2}
-                      className="flex flex-1 items-center justify-center gap-2 rounded-full bg-ink py-3 text-sm font-medium text-white transition-colors hover:bg-coral"
+                      className="tactile-btn flex flex-1 items-center justify-center gap-2 rounded-xl bg-ink py-3 text-sm font-bold text-white hover:bg-coral"
                     >
                       <FileCheck2 className="size-4 text-mustard" />
-                      Review Order Summary
+                      <span>Review summary</span>
                       <ArrowRight className="size-4" />
-                    </button>
+                    </motion.button>
                   )}
                 </div>
               </div>
