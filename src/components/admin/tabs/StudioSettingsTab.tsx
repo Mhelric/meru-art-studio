@@ -911,13 +911,13 @@ export function StudioSettingsTab({
             </div>
           </div>
 
-          {/* Bank / Maya Card */}
+          {/* Maya E-Wallet Card */}
           <div className="space-y-3 rounded-2xl border border-line bg-canvas p-4 sm:col-span-2 lg:col-span-1">
             <div className="flex items-center gap-2 text-xs font-bold text-ink">
               <span className="grid size-6 place-items-center rounded-lg bg-cream">
                 <Building2 className="size-3.5 text-ink" />
               </span>
-              <span>Bank Transfer / Maya</span>
+              <span>Maya E-Wallet</span>
             </div>
 
             <div>
@@ -928,7 +928,7 @@ export function StudioSettingsTab({
                 type="text"
                 value={paymentDraft.bankName}
                 onChange={(e) => setPaymentDraft((p) => ({ ...p, bankName: e.target.value }))}
-                placeholder="Bank of the Philippine Islands (BPI)"
+                placeholder="Maya E-Wallet"
                 className="w-full rounded-xl border border-line bg-paper px-3 py-2 text-xs text-ink focus:border-ink focus:outline-none"
               />
             </div>

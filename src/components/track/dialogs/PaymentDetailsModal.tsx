@@ -415,7 +415,7 @@ export function PaymentDetailsModal({
                 )}
               >
                 <Building2 className="size-3.5" />
-                <span>Bank / Maya</span>
+                <span>Maya E-Wallet</span>
               </button>
             </div>
 
@@ -726,16 +726,32 @@ export function PaymentDetailsModal({
               </div>
             )}
 
-            {/* CHANNEL 3: BANK / MAYA */}
+            {/* CHANNEL 3: MAYA E-WALLET */}
             {activeChannel === 'bank' && (
               <div className="space-y-3.5 rounded-2xl border border-line bg-canvas/60 p-4 text-xs text-ink">
                 <div className="flex items-center justify-between">
                   <span className="font-semibold text-ink uppercase tracking-wide text-[10px]">
-                    Direct Bank Transfer & Maya (InstaPay)
+                    Maya E-Wallet (InstaPay)
                   </span>
                   <span className="text-[11px] font-bold text-ink">
                     ₱{amountPhp.toLocaleString()} PHP
                   </span>
+                </div>
+
+                {/* Maya QR Image */}
+                <div className="flex flex-col items-center gap-2 rounded-2xl border border-line bg-white p-3">
+                  <img
+                    src={activePaymentDetails.mayaQrImageUrl || '/brand/maya-qr.jpg'}
+                    alt="Maya E-Wallet InstaPay QR code"
+                    className="max-h-64 w-auto rounded-xl object-contain"
+                  />
+                  <a
+                    href={activePaymentDetails.mayaQrImageUrl || '/brand/maya-qr.jpg'}
+                    download="maya-qr.jpg"
+                    className="inline-flex items-center gap-1 rounded-full border border-line bg-canvas px-3 py-1 text-[11px] font-semibold text-ink transition hover:border-ink hover:bg-cream"
+                  >
+                    Save QR to Photos
+                  </a>
                 </div>
 
                 <div className="rounded-xl border border-line bg-paper p-3 text-[11px] space-y-1.5 shadow-2xs">
