@@ -1709,19 +1709,21 @@ export function OrderTracker() {
         </div>
       )}
 
-      {/* Floating Bottom-Right Chat Widget (Active on Track Order Tab) */}
-      <OrderChatWidget
-        order={order}
-        user={user}
-        soundActive={soundActive}
-        onToggleSound={handleToggleSound}
-        onRequestDesktopNotifications={handleRequestDesktopNotifications}
-        sendOrderMessage={sendOrderMessage}
-        showToast={showToast}
-        isOpen={isChatOpen}
-        onToggleOpen={() => setIsChatOpen((prev) => !prev)}
-        isArtistAdmin={isArtistAdmin}
-      />
+      {/* Floating Bottom-Right Chat Widget (Hidden on admin side to avoid crash) */}
+      {!isArtistAdmin && (
+        <OrderChatWidget
+          order={order}
+          user={user}
+          soundActive={soundActive}
+          onToggleSound={handleToggleSound}
+          onRequestDesktopNotifications={handleRequestDesktopNotifications}
+          sendOrderMessage={sendOrderMessage}
+          showToast={showToast}
+          isOpen={isChatOpen}
+          onToggleOpen={() => setIsChatOpen((prev) => !prev)}
+          isArtistAdmin={isArtistAdmin}
+        />
+      )}
 
       {/* Interactive Payment Details Modal (PayPal / GCash QR / Bank Transfer) */}
       <PaymentDetailsModal

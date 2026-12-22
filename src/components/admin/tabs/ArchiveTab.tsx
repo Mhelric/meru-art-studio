@@ -7,6 +7,9 @@ import {
   CheckCircle2,
   AlertCircle,
   Eye,
+  LayoutGrid,
+  List,
+  Rows3,
 } from 'lucide-react';
 import type { SubmittedOrder } from '@/types';
 import { getTier, formatUsd, cn, getClientDisplayName } from '@/lib/utils';
@@ -18,9 +21,11 @@ interface ArchiveTabProps {
 }
 
 type ArchiveFilter = 'all' | 'declined' | 'completed' | 'cancelled';
+type ArchiveView = 'grid' | 'list' | 'rows';
 
 export function ArchiveTab({ orders, onOpenDeleteDialog }: ArchiveTabProps) {
   const [filter, setFilter] = useState<ArchiveFilter>('all');
+  const [viewMode, setViewMode] = useState<ArchiveView>('grid');
   const [detailOrder, setDetailOrder] = useState<SubmittedOrder | null>(null);
 
   const filteredOrders = useMemo(() => {
@@ -39,24 +44,15 @@ export function ArchiveTab({ orders, onOpenDeleteDialog }: ArchiveTabProps) {
   );
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <h3 className="font-display text-lg font-bold text-ink">
-            Archive & Terminal Orders ({orders.length})
-          </h3>
-          <p className="text-xs text-ink-soft">
-            Historical record of declined inquiries, completed deliveries, and cancellations. Safely purge unwanted briefs to minimize stored data.
-          </p>
-        </div>
-
-        {/* Filter Pills */}
-        <div className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-line bg-paper p-1">
+    <div className="space-y-4">
+      <div className="flex w-full min-w-0 flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
+        {/* Single-line Filter Pills (scrolls cleanly on mobile without clipping left) */}
+        <div className="flex w-full min-w-0 flex-nowrap items-center gap-1 overflow-x-auto whitespace-nowrap rounded-2xl border border-line bg-paper p-1 [scrollbar-width:none] sm:w-auto [&::-webkit-scrollbar]:hidden">
           <button
             type="button"
             onClick={() => setFilter('all')}
             className={cn(
-              'rounded-xl px-3 py-1.5 text-xs font-semibold transition',
+              'shrink-0 rounded-xl px-2.5 py-1.5 text-xs font-semibold transition',
               filter === 'all'
                 ? 'bg-ink text-white'
                 : 'text-ink-soft hover:bg-cream hover:text-ink',
@@ -68,7 +64,7 @@ export function ArchiveTab({ orders, onOpenDeleteDialog }: ArchiveTabProps) {
             type="button"
             onClick={() => setFilter('declined')}
             className={cn(
-              'rounded-xl px-3 py-1.5 text-xs font-semibold transition',
+              'shrink-0 rounded-xl px-2.5 py-1.5 text-xs font-semibold transition',
               filter === 'declined'
                 ? 'bg-coral text-white'
                 : 'text-ink-soft hover:bg-cream hover:text-ink',
@@ -80,7 +76,7 @@ export function ArchiveTab({ orders, onOpenDeleteDialog }: ArchiveTabProps) {
             type="button"
             onClick={() => setFilter('completed')}
             className={cn(
-              'rounded-xl px-3 py-1.5 text-xs font-semibold transition',
+              'shrink-0 rounded-xl px-2.5 py-1.5 text-xs font-semibold transition',
               filter === 'completed'
                 ? 'bg-teal text-white'
                 : 'text-ink-soft hover:bg-cream hover:text-ink',
@@ -92,7 +88,7 @@ export function ArchiveTab({ orders, onOpenDeleteDialog }: ArchiveTabProps) {
             type="button"
             onClick={() => setFilter('cancelled')}
             className={cn(
-              'rounded-xl px-3 py-1.5 text-xs font-semibold transition',
+              'shrink-0 rounded-xl px-2.5 py-1.5 text-xs font-semibold transition',
               filter === 'cancelled'
                 ? 'bg-ink-mute text-white'
                 : 'text-ink-soft hover:bg-cream hover:text-ink',
@@ -101,6 +97,45 @@ export function ArchiveTab({ orders, onOpenDeleteDialog }: ArchiveTabProps) {
             Cancelled ({counts.cancelled})
           </button>
         </div>
+
+        <div className="inline-flex shrink-0 items-center gap-0.5 self-end rounded-2xl border border-line bg-paper p-1 sm:self-auto">
+            <button
+              type="button"
+              onClick={() => setViewMode('grid')}
+              title="Grid view"
+              aria-label="Grid view"
+              className={cn(
+                'grid size-7 place-items-center rounded-xl transition',
+                viewMode === 'grid' ? 'bg-ink text-white' : 'text-ink-mute hover:bg-cream hover:text-ink',
+              )}
+            >
+              <LayoutGrid className="size-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('list')}
+              title="List view"
+              aria-label="List view"
+              className={cn(
+                'grid size-7 place-items-center rounded-xl transition',
+                viewMode === 'list' ? 'bg-ink text-white' : 'text-ink-mute hover:bg-cream hover:text-ink',
+              )}
+            >
+              <List className="size-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('rows')}
+              title="Compact rows view"
+              aria-label="Compact rows view"
+              className={cn(
+                'grid size-7 place-items-center rounded-xl transition',
+                viewMode === 'rows' ? 'bg-ink text-white' : 'text-ink-mute hover:bg-cream hover:text-ink',
+              )}
+            >
+              <Rows3 className="size-3.5" />
+            </button>
+          </div>
       </div>
 
       {filteredOrders.length === 0 ? (
@@ -115,8 +150,68 @@ export function ArchiveTab({ orders, onOpenDeleteDialog }: ArchiveTabProps) {
               : `No orders matching filter "${filter}".`}
           </p>
         </div>
+      ) : viewMode === 'rows' ? (
+        <div className="overflow-hidden rounded-2xl border border-line bg-paper">
+          <div className="divide-y divide-line/60">
+            {filteredOrders.map((order) => {
+              const isDeclined = order.stage === 'declined';
+              const isCompleted = order.stage === 'completed';
+              return (
+                <div
+                  key={order.id}
+                  className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-xs transition hover:bg-cream/40"
+                >
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <span className="font-mono text-[11px] font-semibold text-ink-mute">
+                      #{order.orderCode || order.id.slice(0, 8)}
+                    </span>
+                    <span
+                      className={cn(
+                        'shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold',
+                        isDeclined
+                          ? 'bg-coral-soft text-coral'
+                          : isCompleted
+                            ? 'bg-teal-soft text-teal'
+                            : 'bg-cream text-ink-mute',
+                      )}
+                    >
+                      {order.stage.charAt(0).toUpperCase() + order.stage.slice(1)}
+                    </span>
+                    <span className="truncate font-semibold text-ink">
+                      {getClientDisplayName(order)}
+                    </span>
+                    <span className="hidden truncate text-ink-mute sm:inline">
+                      · {getTier(order.tier).label}
+                      {order.characterName ? ` (${order.characterName})` : ''}
+                    </span>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-2">
+                    <span className="font-display text-sm font-bold text-ink">
+                      {formatUsd(order.totalUsd)}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setDetailOrder(order)}
+                      className="rounded-lg border border-line bg-canvas px-2.5 py-1 text-[11px] font-semibold text-ink transition hover:border-ink hover:bg-cream"
+                    >
+                      View
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onOpenDeleteDialog(order)}
+                      aria-label="Delete order"
+                      className="grid size-7 place-items-center rounded-lg border border-line text-ink-mute transition hover:border-coral hover:bg-coral-soft hover:text-coral"
+                    >
+                      <Trash2 className="size-3.5" />
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className={cn('grid gap-4', viewMode === 'grid' ? 'md:grid-cols-2' : 'grid-cols-1')}>
           {filteredOrders.map((order) => {
             const isDeclined = order.stage === 'declined';
             const isCompleted = order.stage === 'completed';

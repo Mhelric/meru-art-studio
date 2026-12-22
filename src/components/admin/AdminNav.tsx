@@ -13,6 +13,8 @@ import {
   ChevronDown,
   ChevronRight,
   DollarSign,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -72,6 +74,8 @@ interface AdminNavProps {
   };
   mode?: 'sidebar' | 'bottom-bar';
   hasActiveOrder?: boolean;
+  collapsed?: boolean;
+  onToggleCollapse?: () => void;
 }
 
 export function AdminNav({
@@ -83,6 +87,8 @@ export function AdminNav({
   onChangeSettingsSection,
   counts,
   mode = 'sidebar',
+  collapsed = false,
+  onToggleCollapse,
 }: AdminNavProps) {
   const shouldReduceMotion = useReducedMotion();
 
@@ -155,7 +161,7 @@ export function AdminNav({
     }
   };
 
-  // Mobile fixed bottom bar
+  // Mobile compact top tab strip (avoids overlapping the global z-50 bottom nav bar)
   if (mode === 'bottom-bar') {
     return (
       <nav
@@ -163,7 +169,7 @@ export function AdminNav({
         role="tablist"
         aria-orientation="horizontal"
         onKeyDown={handleKeyDown}
-        className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-around border-t border-line bg-paper/95 px-1 py-1.5 shadow-lg backdrop-blur pb-[max(0.375rem,env(safe-area-inset-bottom))]"
+        className="mb-3 flex items-center gap-1 overflow-x-auto rounded-2xl border border-line bg-paper/95 p-1 shadow-xs backdrop-blur [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {tabs.map((tab) => {
           const active = activeSubTab === tab.id;
@@ -178,33 +184,33 @@ export function AdminNav({
               aria-selected={active}
               aria-controls={`admin-panel-${tab.id}`}
               tabIndex={active ? 0 : -1}
+              title={tab.label}
+              aria-label={tab.label}
               onClick={() => onChangeSubTab(tab.id)}
               className={cn(
-                'relative flex min-w-[50px] flex-col items-center justify-center gap-1 rounded-xl px-2 py-1.5 text-[10px] font-medium transition-all duration-150',
-                active ? 'font-bold text-ink' : 'text-ink-mute hover:text-ink',
+                'relative flex flex-1 shrink-0 items-center justify-center gap-1.5 rounded-xl px-2 py-2.5 text-xs font-semibold whitespace-nowrap transition-all duration-150 sm:px-3 sm:py-2',
+                active ? 'text-white' : 'text-ink-soft hover:bg-cream hover:text-ink',
               )}
             >
               {active && (
                 <motion.span
-                  layoutId={shouldReduceMotion ? undefined : 'admin-bottom-active-pill'}
-                  className="absolute -top-1.5 h-1 w-6 rounded-full bg-coral"
-                  transition={shouldReduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 500, damping: 35 }}
+                  layoutId={shouldReduceMotion ? undefined : 'admin-mobile-active-pill'}
+                  className="absolute inset-0 rounded-xl bg-ink"
+                  transition={shouldReduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 460, damping: 34 }}
                 />
               )}
-              <span className="relative">
-                <Icon className={cn('size-4 shrink-0', active ? 'text-coral' : 'text-ink-soft')} />
-                {typeof tab.badge === 'number' && tab.badge > 0 && (
-                  <span
-                    className={cn(
-                      'absolute -top-1.5 -right-2 grid h-3.5 min-w-3.5 place-items-center rounded-full px-1 text-[9px] font-bold leading-none',
-                      tab.badgeColor ?? 'bg-coral text-white',
-                    )}
-                  >
-                    {tab.badge > 9 ? '9+' : tab.badge}
-                  </span>
-                )}
-              </span>
-              <span className="leading-tight">{tab.label}</span>
+              <Icon className={cn('relative z-10 size-4 shrink-0 sm:size-3.5', active ? 'text-mustard' : 'text-ink-mute')} />
+              <span className="relative z-10 hidden sm:inline">{tab.label}</span>
+              {typeof tab.badge === 'number' && tab.badge > 0 && (
+                <span
+                  className={cn(
+                    'absolute top-1 right-2 z-10 rounded-full px-1.5 py-0.5 text-[9px] font-bold leading-none sm:static',
+                    tab.badgeColor ?? 'bg-coral text-white',
+                  )}
+                >
+                  {tab.badge > 9 ? '9+' : tab.badge}
+                </span>
+              )}
             </button>
           );
         })}
@@ -212,17 +218,33 @@ export function AdminNav({
     );
   }
 
-  // Desktop fixed/sticky left sidebar navigation
+  // Desktop fixed left-edge collapsible sidebar navigation
   return (
     <nav
       aria-label="Admin Navigation Sidebar"
       role="tablist"
       aria-orientation="vertical"
       onKeyDown={handleKeyDown}
-      className="flex w-full flex-col gap-1.5 rounded-2xl border border-line bg-paper/90 p-2 shadow-xs backdrop-blur"
+      className={cn(
+        'flex flex-col gap-1.5 rounded-2xl border border-line bg-paper/95 p-1.5 shadow-sm backdrop-blur-md transition-[width] duration-200',
+        collapsed ? 'w-12 items-center' : 'w-48',
+      )}
     >
-      <div className="px-3 py-1.5 text-[11px] font-bold text-ink-mute">
-        Admin console
+      <div className={cn('flex items-center px-1.5 py-1', collapsed ? 'justify-center' : 'justify-between')}>
+        {!collapsed && (
+          <span className="text-[11px] font-bold text-ink-mute">Admin console</span>
+        )}
+        {onToggleCollapse && (
+          <button
+            type="button"
+            onClick={onToggleCollapse}
+            title={collapsed ? 'Expand admin console' : 'Collapse admin console'}
+            aria-label={collapsed ? 'Expand admin console' : 'Collapse admin console'}
+            className="grid size-7 place-items-center rounded-lg text-ink-mute transition hover:bg-cream hover:text-ink"
+          >
+            {collapsed ? <PanelLeftOpen className="size-4" /> : <PanelLeftClose className="size-4" />}
+          </button>
+        )}
       </div>
 
       {tabs.map((tab) => {
@@ -230,8 +252,8 @@ export function AdminNav({
         const Icon = tab.icon;
         const isPipeline = tab.id === 'pipeline';
         const isSettings = tab.id === 'settings';
-        const hasExpandablePipeline = isPipeline && counts.active > 0;
-        const hasExpandableSettings = isSettings;
+        const hasExpandablePipeline = isPipeline && counts.active > 0 && !collapsed;
+        const hasExpandableSettings = isSettings && !collapsed;
         const hasExpandable = hasExpandablePipeline || hasExpandableSettings;
 
         return (
@@ -243,9 +265,11 @@ export function AdminNav({
               aria-selected={active}
               aria-controls={`admin-panel-${tab.id}`}
               tabIndex={active ? 0 : -1}
+              title={collapsed ? tab.label : undefined}
               onClick={() => onChangeSubTab(tab.id)}
               className={cn(
-                'group relative flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-semibold transition-all duration-200',
+                'group relative flex w-full items-center rounded-xl text-xs font-semibold transition-all duration-200',
+                collapsed ? 'justify-center p-2.5' : 'justify-between px-3 py-2',
                 active
                   ? 'text-white'
                   : 'text-ink-soft hover:bg-cream hover:text-ink',
@@ -265,30 +289,47 @@ export function AdminNav({
                     active ? 'text-mustard' : 'text-ink-mute group-hover:text-ink',
                   )}
                 />
-                <span>{tab.label}</span>
+                {!collapsed && <span>{tab.label}</span>}
               </span>
 
-              <div className="relative z-10 flex items-center gap-1.5">
-                {typeof tab.badge === 'number' && tab.badge > 0 && (
-                  <span
-                    className={cn(
-                      'rounded-full px-2 py-0.5 text-[10px] font-bold',
-                      tab.badgeColor ?? 'bg-line text-ink',
-                    )}
-                  >
-                    {tab.badge}
-                  </span>
-                )}
-                {hasExpandable && (
-                  <span className="text-ink-mute group-hover:text-ink transition-colors">
-                    {active ? (
-                      <ChevronDown className="size-3.5 text-mustard" />
-                    ) : (
-                      <ChevronRight className="size-3.5 opacity-60" />
-                    )}
-                  </span>
-                )}
-              </div>
+              {collapsed && typeof tab.badge === 'number' && tab.badge > 0 && (
+                <span
+                  className={cn(
+                    'absolute top-1 right-1 z-20 size-2 rounded-full',
+                    tab.badgeColor?.includes('coral')
+                      ? 'bg-coral'
+                      : tab.badgeColor?.includes('teal')
+                        ? 'bg-teal'
+                        : tab.badgeColor?.includes('mustard')
+                          ? 'bg-mustard'
+                          : 'bg-ink-mute',
+                  )}
+                />
+              )}
+
+              {!collapsed && (
+                <div className="relative z-10 flex items-center gap-1.5">
+                  {typeof tab.badge === 'number' && tab.badge > 0 && (
+                    <span
+                      className={cn(
+                        'rounded-full px-2 py-0.5 text-[10px] font-bold',
+                        tab.badgeColor ?? 'bg-line text-ink',
+                      )}
+                    >
+                      {tab.badge}
+                    </span>
+                  )}
+                  {hasExpandable && (
+                    <span className="text-ink-mute group-hover:text-ink transition-colors">
+                      {active ? (
+                        <ChevronDown className="size-3.5 text-mustard" />
+                      ) : (
+                        <ChevronRight className="size-3.5 opacity-60" />
+                      )}
+                    </span>
+                  )}
+                </div>
+              )}
             </button>
 
             {/* Expandable Pipeline Sections */}

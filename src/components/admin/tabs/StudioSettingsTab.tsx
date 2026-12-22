@@ -32,6 +32,25 @@ import {
 
 const WEEKDAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
 
+const STATUS_NOTE_PRESETS: Record<AvailabilityStatus, string[]> = {
+  open: [
+    'Commissions are open — slots filling fast!',
+    'Open for chibis, icons & full illustrations.',
+    'Taking new briefs for this round!',
+  ],
+  waitlist: [
+    'Waitlist only — reviewing new briefs shortly.',
+    'Queue is full; join the waitlist for next batch.',
+    'Accepting waitlist inquiries — reply in 1–2 days.',
+  ],
+  closed: [
+    'Commissions are closed while I finish the current queue.',
+    'On a short break / vacation — reopening soon!',
+    'Closed for school / exams week. Thank you for waiting!',
+    'Closed for personal projects — check back next month.',
+  ],
+};
+
 function toIsoDate(year: number, monthIndex: number, day: number) {
   const m = String(monthIndex + 1).padStart(2, '0');
   const d = String(day).padStart(2, '0');
@@ -89,6 +108,8 @@ export function StudioSettingsTab({
     return { year: now.getFullYear(), month: now.getMonth() };
   });
   const [blockReason, setBlockReason] = useState('Studio Busy / Vacation');
+  const [showClosedNoteModal, setShowClosedNoteModal] = useState(false);
+  const [closedNoteDraft, setClosedNoteDraft] = useState('');
 
   const monthLabel = useMemo(
     () => new Date(cursor.year, cursor.month, 1).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }),
@@ -223,129 +244,213 @@ export function StudioSettingsTab({
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-3 border-b border-line pb-4 sm:flex-row sm:items-center">
-        <div>
-          <h3 className="font-display text-lg font-bold text-ink">
-            Studio Availability & Storefront Settings
-          </h3>
-          <p className="text-xs text-ink-soft">
-            Control commission intake status, slot capacity, blocked vacation days, live USD tier prices, and GCash conversion rate.
-          </p>
+    <div className="space-y-3">
+      {/* Top Sub-section Pills + Reset to Defaults (2x2 equal grid on mobile, single row on desktop) */}
+      <div className="grid grid-cols-2 gap-2 border-b border-line pb-2.5 sm:flex sm:flex-wrap sm:items-center sm:justify-between">
+        <div className="contents sm:flex sm:flex-wrap sm:items-center sm:gap-2">
+          {SETTINGS_SUB_ITEMS.map((item) => {
+            const Icon = item.icon;
+            const active = currentSection === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setSection(item.id)}
+                className={cn(
+                  'inline-flex w-full items-center justify-center gap-1.5 rounded-2xl px-3 py-2.5 text-center text-xs font-semibold whitespace-nowrap transition-all sm:w-auto sm:px-4 sm:py-2',
+                  active
+                    ? 'bg-ink text-white shadow-xs'
+                    : 'border border-line bg-canvas text-ink-soft hover:border-ink/30 hover:text-ink',
+                )}
+              >
+                <Icon className="size-3.5 shrink-0" />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
         </div>
 
         <button
           type="button"
           onClick={resetStudioSettings}
           title="Reset all prices, multipliers & blocked dates to defaults"
-          className="inline-flex items-center gap-1.5 self-start rounded-full border border-line bg-paper px-3.5 py-1.5 text-xs font-semibold text-ink-soft transition hover:border-ink hover:text-ink sm:self-auto"
+          className="inline-flex w-full shrink-0 items-center justify-center gap-1.5 rounded-2xl border border-line bg-paper px-3 py-2.5 text-xs font-semibold whitespace-nowrap text-ink-soft transition hover:border-ink hover:text-ink sm:w-auto sm:rounded-full sm:px-3.5 sm:py-1.5"
         >
-          <RotateCcw className="size-3.5" /> Reset to Defaults
+          <RotateCcw className="size-3.5 shrink-0" /> Reset to Defaults
         </button>
-      </div>
-
-      {/* Top Sub-section Pills */}
-      <div className="flex flex-wrap items-center gap-2 border-b border-line pb-3">
-        {SETTINGS_SUB_ITEMS.map((item) => {
-          const Icon = item.icon;
-          const active = currentSection === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setSection(item.id)}
-              className={cn(
-                'inline-flex items-center gap-2 rounded-2xl px-4 py-2 text-xs font-semibold transition-all',
-                active
-                  ? 'bg-ink text-white shadow-xs'
-                  : 'border border-line bg-canvas text-ink-soft hover:border-ink/30 hover:text-ink',
-              )}
-            >
-              <Icon className="size-3.5" />
-              <span>{item.label}</span>
-            </button>
-          );
-        })}
       </div>
 
       {/* Availability & Slots Section */}
       {currentSection === 'availability' && (
-        <div className="card space-y-5 p-5 sm:p-6 w-full">
-          <div className="flex items-center justify-between border-b border-line pb-3">
+        <div className="card space-y-2.5 p-3.5 sm:p-4 w-full">
+          <div className="flex items-center justify-between border-b border-line pb-2.5">
             <div>
               <p className="text-[11px] font-semibold text-coral uppercase">Availability & Slots</p>
-              <h4 className="font-display text-xl font-bold text-ink">Quick Studio Toggles</h4>
+              <h4 className="font-display text-lg font-bold text-ink sm:text-xl">Quick Studio Toggles</h4>
             </div>
             <span className="rounded-full bg-canvas px-3 py-1 text-xs font-semibold text-ink ring-1 ring-line">
               {queueSlots.length}/{studioSettings.maxSlots} Active Slots
             </span>
           </div>
 
-          {/* Status Flipper */}
-          <div>
-            <label className="mb-1.5 block text-xs font-semibold text-ink">Commission Status Badge</label>
-            <div className="grid grid-cols-3 gap-2">
-              {(
-                [
-                  { id: 'open', label: 'OPEN', tone: 'bg-teal text-white' },
-                  { id: 'waitlist', label: 'WAITLIST', tone: 'bg-mustard text-ink' },
-                  { id: 'closed', label: 'CLOSED', tone: 'bg-coral text-white' },
-                ] as { id: AvailabilityStatus; label: string; tone: string }[]
-              ).map((st) => {
-                const active = studioSettings.status === st.id;
-                return (
+          {/* Status Flipper + Max Slots side by side */}
+          <div className="grid gap-3 md:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-ink">Commission Status Badge</label>
+              <div className="grid grid-cols-3 gap-2">
+                {(
+                  [
+                    { id: 'open', label: 'OPEN', tone: 'bg-teal text-white' },
+                    { id: 'waitlist', label: 'WAITLIST', tone: 'bg-mustard text-ink' },
+                    { id: 'closed', label: 'CLOSED', tone: 'bg-coral text-white' },
+                  ] as { id: AvailabilityStatus; label: string; tone: string }[]
+                ).map((st) => {
+                  const active = studioSettings.status === st.id;
+                  return (
+                    <button
+                      key={st.id}
+                      type="button"
+                      onClick={() => {
+                        updateStudioSettings({ status: st.id });
+                        if (st.id === 'closed') {
+                          setClosedNoteDraft(studioSettings.statusNote ?? '');
+                          setShowClosedNoteModal(true);
+                        } else {
+                          showToast(`Studio status flipped to ${st.label}!`);
+                        }
+                      }}
+                      className={cn(
+                        'rounded-2xl border py-2 text-xs font-semibold tracking-wider transition-all',
+                        active
+                          ? `${st.tone} border-transparent shadow-xs`
+                          : 'border-line bg-canvas text-ink-soft hover:border-ink/30',
+                      )}
+                    >
+                      {st.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Max Slots Stepper */}
+            <div className="flex items-center justify-between rounded-2xl border border-line bg-canvas px-4 py-2">
+              <div>
+                <p className="text-xs font-semibold text-ink">Maximum Active Commission Slots</p>
+                <p className="text-[11px] text-ink-mute">
+                  Currently {Math.max(0, studioSettings.maxSlots - queueSlots.length)} open slot(s) on public calendar
+                </p>
+              </div>
+              <div className="inline-flex shrink-0 items-center gap-2 rounded-full border border-line bg-paper px-3 py-1">
+                <button
+                  type="button"
+                  onClick={() => updateStudioSettings({ maxSlots: Math.max(1, studioSettings.maxSlots - 1) })}
+                  aria-label="Decrease max slots"
+                  className="text-ink-soft hover:text-ink"
+                >
+                  <Minus className="size-3.5" />
+                </button>
+                <span className="font-display text-lg font-semibold text-ink">{studioSettings.maxSlots}</span>
+                <button
+                  type="button"
+                  onClick={() => updateStudioSettings({ maxSlots: Math.min(10, studioSettings.maxSlots + 1) })}
+                  aria-label="Increase max slots"
+                  className="text-ink-soft hover:text-ink"
+                >
+                  <Plus className="size-3.5" />
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Closed Status Banner Message Popup Modal */}
+          {showClosedNoteModal && (
+            <div
+              className="fixed inset-0 z-[90] flex items-center justify-center bg-ink/50 p-4 backdrop-blur-sm"
+              onClick={() => setShowClosedNoteModal(false)}
+            >
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="w-full max-w-md rounded-3xl border border-line bg-paper p-5 shadow-2xl space-y-4"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <h4 className="font-display text-lg font-bold text-ink">Top Banner Message</h4>
+                    <p className="text-xs text-ink-soft">
+                      Choose a reason to show on the closed banner, or write your own.
+                    </p>
+                  </div>
+                </div>
+
+                <input
+                  type="text"
+                  value={closedNoteDraft}
+                  onChange={(e) => setClosedNoteDraft(e.target.value)}
+                  placeholder={`Default: ${STATUS_NOTE_PRESETS.closed[0]}`}
+                  className="w-full rounded-xl border border-line bg-canvas px-3 py-2 text-xs text-ink placeholder:text-ink-mute focus:border-ink/40 focus:outline-none"
+                />
+
+                <div className="flex flex-wrap gap-1.5">
+                  {STATUS_NOTE_PRESETS.closed.map((preset) => {
+                    const selected = closedNoteDraft === preset;
+                    return (
+                      <button
+                        key={preset}
+                        type="button"
+                        onClick={() => setClosedNoteDraft(preset)}
+                        className={cn(
+                          'rounded-full border px-3 py-1.5 text-left text-[11px] font-medium transition',
+                          selected
+                            ? 'border-ink bg-ink text-white'
+                            : 'border-line bg-canvas text-ink-soft hover:border-ink/30 hover:text-ink',
+                        )}
+                      >
+                        {preset}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="flex items-center justify-between gap-2 pt-1">
                   <button
-                    key={st.id}
                     type="button"
                     onClick={() => {
-                      updateStudioSettings({ status: st.id });
-                      showToast(`Studio status flipped to ${st.label}!`);
+                      updateStudioSettings({ statusNote: '' });
+                      setClosedNoteDraft('');
+                      setShowClosedNoteModal(false);
+                      showToast('Closed status set with default banner message.');
                     }}
-                    className={cn(
-                      'rounded-2xl border py-2.5 text-xs font-semibold tracking-wider transition-all',
-                      active
-                        ? `${st.tone} border-transparent shadow-xs`
-                        : 'border-line bg-canvas text-ink-soft hover:border-ink/30',
-                    )}
+                    className="text-xs font-semibold text-ink-mute hover:text-coral"
                   >
-                    {st.label}
+                    Use default
                   </button>
-                );
-              })}
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setShowClosedNoteModal(false)}
+                      className="rounded-xl border border-line bg-canvas px-3.5 py-2 text-xs font-semibold text-ink-soft hover:text-ink"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        updateStudioSettings({ statusNote: closedNoteDraft.trim() });
+                        setShowClosedNoteModal(false);
+                        showToast('Studio closed & banner message updated!');
+                      }}
+                      className="rounded-xl bg-coral px-4 py-2 text-xs font-bold text-white transition hover:bg-ink"
+                    >
+                      Save message
+                    </button>
+                  </div>
+                </div>
+              </div>
             </div>
-          </div>
-
-          {/* Max Slots Stepper */}
-          <div className="flex items-center justify-between rounded-2xl border border-line bg-canvas px-4 py-3">
-            <div>
-              <p className="text-xs font-semibold text-ink">Maximum Active Commission Slots</p>
-              <p className="text-[11px] text-ink-mute">
-                Currently {Math.max(0, studioSettings.maxSlots - queueSlots.length)} open slot(s) on public calendar
-              </p>
-            </div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-line bg-paper px-3 py-1">
-              <button
-                type="button"
-                onClick={() => updateStudioSettings({ maxSlots: Math.max(1, studioSettings.maxSlots - 1) })}
-                aria-label="Decrease max slots"
-                className="text-ink-soft hover:text-ink"
-              >
-                <Minus className="size-3.5" />
-              </button>
-              <span className="font-display text-lg font-semibold text-ink">{studioSettings.maxSlots}</span>
-              <button
-                type="button"
-                onClick={() => updateStudioSettings({ maxSlots: Math.min(10, studioSettings.maxSlots + 1) })}
-                aria-label="Increase max slots"
-                className="text-ink-soft hover:text-ink"
-              >
-                <Plus className="size-3.5" />
-              </button>
-            </div>
-          </div>
+          )}
 
           {/* Interactive Multi-Date Blocker */}
-          <div className="rounded-2xl border border-line bg-canvas p-3.5 space-y-3">
+          <div className="rounded-2xl border border-line bg-canvas p-3 space-y-2.5">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs font-semibold text-ink">Multi-Date & Range Availability Blocker</p>
@@ -504,7 +609,7 @@ export function StudioSettingsTab({
 
             <div className="mt-1 grid grid-cols-7 gap-1">
               {calendarDays.map((cell, i) => {
-                if (!cell) return <div key={`e-${i}`} className="h-8" />;
+                if (!cell) return <div key={`e-${i}`} className="h-6.5" />;
                 const isPast = isDateInPast(cell.iso, todayIso);
                 const isSelected = selectedDates.has(cell.iso);
 
@@ -518,7 +623,7 @@ export function StudioSettingsTab({
                     aria-label={`${cell.iso} ${cell.blocked ? 'Blocked' : 'Available'} ${isSelected ? 'Selected' : ''}`}
                     aria-pressed={isSelected}
                     className={cn(
-                      'flex h-8 items-center justify-center gap-0.5 rounded-lg border text-xs font-medium transition-all relative',
+                      'flex h-6.5 items-center justify-center gap-0.5 rounded-lg border text-xs font-medium transition-all relative',
                       isPast && 'opacity-30 cursor-not-allowed bg-cream/40 border-line text-ink-mute',
                       !isPast && cell.blocked && 'border-coral bg-coral text-white',
                       !isPast && !cell.blocked && 'border-line bg-paper text-ink hover:border-ink/50',

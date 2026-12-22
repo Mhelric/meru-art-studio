@@ -432,6 +432,20 @@ function InnerStudioProvider({ children }: { children: ReactNode }) {
     [user],
   );
 
+  // Always land on Studio admin first when signed in on an admin account
+  const hasAutoOpenedAdminRef = useRef(false);
+  useEffect(() => {
+    if (isArtistAdmin && !hasAutoOpenedAdminRef.current) {
+      hasAutoOpenedAdminRef.current = true;
+      setActiveTabState('admin');
+      if (window.location.hash !== '#admin') {
+        window.history.replaceState(null, '', '#admin');
+      }
+    } else if (!user) {
+      hasAutoOpenedAdminRef.current = false;
+    }
+  }, [isArtistAdmin, user]);
+
   // React Query: Commissions & Studio Data
   const { data: dbOrders, isLoading: isLoadingOrders } = useCommissionsQuery(user, isArtistAdmin);
   const { data: studioData } = usePublicStudioDataQuery();

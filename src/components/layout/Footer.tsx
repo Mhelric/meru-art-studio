@@ -45,7 +45,7 @@ export function Footer() {
           <nav aria-label="Footer">
             <p className="font-display text-sm font-bold text-ink">Pages</p>
             <ul className="mt-3 space-y-2 text-sm">
-              {NAV.filter((n) => n.id !== 'admin' || isArtistAdmin).map((n) => (
+              {NAV.filter((n) => (n.id === 'admin' ? isArtistAdmin : n.id === 'track' ? !isArtistAdmin : true)).map((n) => (
                 <li key={n.id}>
                   <button
                     type="button"

@@ -101,8 +101,11 @@ export function TosModal({
               </p>
             </div>
 
-            {/* Scrollable TOS Accordion Body */}
-            <div className="smooth-scrollbar flex-1 space-y-2.5 overflow-y-auto p-4 sm:p-6">
+            {/* Scrollable TOS Accordion Body (touch-swipable, hidden scrollbar) */}
+            <div
+              data-lenis-prevent
+              className="flex-1 space-y-2.5 overflow-y-auto overscroll-contain touch-pan-y p-4 [scrollbar-width:none] sm:p-6 [&::-webkit-scrollbar]:hidden"
+            >
               {TOS.map((section) => {
                 const isOpenItem = openSection === section.id;
                 const Icon = ICONS[section.id] ?? FileText;
