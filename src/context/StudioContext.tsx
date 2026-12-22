@@ -465,6 +465,10 @@ function InnerStudioProvider({ children }: { children: ReactNode }) {
         basePrices: { ...prev.basePrices, ...(s.base_prices_json ?? {}) },
         multipliers: { ...prev.multipliers, ...(s.multipliers_json ?? {}) },
         blockedRanges: s.blocked_dates ?? prev.blockedRanges,
+        statusNote:
+          (s as { status_note?: string; payment_details_json?: { statusNote?: string } }).status_note ??
+          (s.payment_details_json as { statusNote?: string } | undefined)?.statusNote ??
+          prev.statusNote,
         paymentDetails: s.payment_details_json ?? prev.paymentDetails ?? DEFAULT_PAYMENT_DETAILS,
       }));
     }
@@ -666,7 +670,10 @@ function InnerStudioProvider({ children }: { children: ReactNode }) {
             base_prices_json: next.basePrices,
             multipliers_json: next.multipliers,
             blocked_dates: next.blockedRanges,
-            payment_details_json: next.paymentDetails,
+            payment_details_json: {
+              ...(next.paymentDetails ?? DEFAULT_PAYMENT_DETAILS),
+              statusNote: next.statusNote ?? '',
+            } as StudioPaymentDetails,
           });
         }
         return next;
