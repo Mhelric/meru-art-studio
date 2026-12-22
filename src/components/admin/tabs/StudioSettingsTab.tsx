@@ -922,20 +922,20 @@ export function StudioSettingsTab({
 
             <div>
               <label className="block text-[11px] font-medium text-ink-soft mb-1">
-                Account Number
+                Maya Number
               </label>
               <input
                 type="text"
                 value={paymentDraft.bankAccountNumber}
                 onChange={(e) => setPaymentDraft((p) => ({ ...p, bankAccountNumber: e.target.value }))}
-                placeholder="9425-0182-44"
+                placeholder="09455121351"
                 className="w-full rounded-xl border border-line bg-paper px-3 py-2 text-xs text-ink focus:border-ink focus:outline-none font-mono"
               />
             </div>
 
             <div>
               <label className="block text-[11px] font-medium text-ink-soft mb-1">
-                Account Holder Name
+                Account Name
               </label>
               <input
                 type="text"
@@ -944,6 +944,18 @@ export function StudioSettingsTab({
                 placeholder="Mhelric Banaag"
                 className="w-full rounded-xl border border-line bg-paper px-3 py-2 text-xs text-ink focus:border-ink focus:outline-none"
               />
+            </div>
+
+            <div className="relative flex items-center gap-3 rounded-xl border border-line bg-paper p-2">
+              <img
+                src={paymentDraft.mayaQrImageUrl || '/brand/maya-qr.jpg'}
+                alt="Maya E-Wallet QR"
+                className="size-14 rounded-lg object-contain border border-line bg-white shrink-0 p-0.5"
+              />
+              <div className="flex-1 min-w-0">
+                <p className="text-[11px] font-semibold text-teal truncate">Maya QR Loaded</p>
+                <p className="text-[10px] text-ink-mute">Active on client payment modal</p>
+              </div>
             </div>
           </div>
 
