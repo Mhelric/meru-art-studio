@@ -259,12 +259,34 @@ export function useAdminRealtime(isArtistAdmin: boolean, currentUserId: string |
 /**
  * Realtime subscription hook for public studio_settings singleton.
  * Synchronizes availability status, max slots, rates, and blocked dates across all connected tabs/clients.
+ * Also polls lightly while the tab is visible so updates always propagate even if a WS event is dropped.
  */
 export function useStudioSettingsRealtime() {
   const queryClient = useQueryClient();
 
   useEffect(() => {
-    if (!supabase) return;
+    const refresh = () => {
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.publicStudioData });
+    };
+
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') refresh();
+    };
+    window.addEventListener('focus', refresh);
+    document.addEventListener('visibilitychange', onVisibility);
+
+    // Lightweight fallback poll so onsite visitors always see Open/Waitlist/Closed live
+    const pollId = window.setInterval(() => {
+      if (document.visibilityState === 'visible') refresh();
+    }, 15_000);
+
+    if (!supabase) {
+      return () => {
+        window.removeEventListener('focus', refresh);
+        document.removeEventListener('visibilitychange', onVisibility);
+        window.clearInterval(pollId);
+      };
+    }
 
     const channel = supabase
       .channel('public-studio-settings')
@@ -275,13 +297,23 @@ export function useStudioSettingsRealtime() {
           schema: 'public',
           table: 'studio_settings',
         },
-        () => {
-          queryClient.invalidateQueries({ queryKey: QUERY_KEYS.publicStudioData });
+        (payload) => {
+          if (payload.new && typeof payload.new === 'object') {
+            queryClient.setQueryData(
+              QUERY_KEYS.publicStudioData,
+              (prev: Record<string, unknown> | undefined) =>
+                prev ? { ...prev, settings: { ...(prev.settings as Record<string, unknown> | undefined), ...payload.new } } : prev,
+            );
+          }
+          refresh();
         },
       )
       .subscribe();
 
     return () => {
+      window.removeEventListener('focus', refresh);
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.clearInterval(pollId);
       if (supabase) {
         supabase.removeChannel(channel);
       }
