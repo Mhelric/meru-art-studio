@@ -763,23 +763,10 @@ export function StudioSettingsTab({
         </div>
       )}
 
-      {/* Studio Payment Credentials & Gateways (PayPal, GCash QR & Bank Accounts) */}
+      {/* Studio Payment Credentials & Gateways */}
       {currentSection === 'gateways' && (
-        <div className="card space-y-5 p-5 sm:p-6 w-full">
-          <div className="flex items-center justify-between border-b border-line pb-3">
-            <div>
-              <p className="text-[11px] font-semibold text-coral uppercase">Studio Payment Gateways</p>
-              <h4 className="font-display text-xl font-bold text-ink">
-                PayPal, GCash QR & Bank Credentials
-              </h4>
-              <p className="text-xs text-ink-soft">
-                These details are presented to clients in the interactive payment modal, QR scanner, and invoices.
-              </p>
-            </div>
-            <CreditCard className="size-5 text-coral" />
-          </div>
-
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="card space-y-4 p-4 sm:p-5 w-full">
+        <div className="grid gap-4 sm:grid-cols-2">
           {/* PayPal Card */}
           <div className="space-y-3 rounded-2xl border border-line bg-canvas p-4">
             <div className="flex items-center gap-2 text-xs font-bold text-[#003087]">
@@ -912,7 +899,7 @@ export function StudioSettingsTab({
           </div>
 
           {/* Maya E-Wallet Card */}
-          <div className="space-y-3 rounded-2xl border border-line bg-canvas p-4 sm:col-span-2 lg:col-span-1">
+          <div className="space-y-3 rounded-2xl border border-line bg-canvas p-4">
             <div className="flex items-center gap-2 text-xs font-bold text-ink">
               <span className="grid size-6 place-items-center rounded-lg bg-cream">
                 <Building2 className="size-3.5 text-ink" />
@@ -957,6 +944,41 @@ export function StudioSettingsTab({
                 placeholder="Mhelric Banaag"
                 className="w-full rounded-xl border border-line bg-paper px-3 py-2 text-xs text-ink focus:border-ink focus:outline-none"
               />
+            </div>
+          </div>
+
+          {/* Wise Card */}
+          <div className="space-y-3 rounded-2xl border border-line bg-canvas p-4">
+            <div className="flex items-center gap-2 text-xs font-bold text-[#163300]">
+              <span className="grid size-6 place-items-center rounded-lg bg-[#9fe870]/35">
+                <QrCode className="size-3.5 text-[#163300]" />
+              </span>
+              <span>Wise</span>
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-medium text-ink-soft mb-1">
+                Wise Tag
+              </label>
+              <input
+                type="text"
+                value={paymentDraft.wiseTag ?? '@mhelricbitangcolb'}
+                onChange={(e) => setPaymentDraft((p) => ({ ...p, wiseTag: e.target.value }))}
+                placeholder="@mhelricbitangcolb"
+                className="w-full rounded-xl border border-line bg-paper px-3 py-2 text-xs text-ink font-mono focus:border-ink focus:outline-none"
+              />
+            </div>
+
+            <div className="relative flex items-center gap-3 rounded-xl border border-line bg-paper p-2">
+              <img
+                src={paymentDraft.wiseQrImageUrl || '/brand/wise-qr.jpg'}
+                alt="Wise QR"
+                className="size-14 rounded-lg object-contain border border-line bg-[#161a14] shrink-0 p-0.5"
+              />
+              <div className="flex-1 min-w-0">
+                <p className="text-[11px] font-semibold text-teal truncate">Wise QR Loaded</p>
+                <p className="text-[10px] text-ink-mute">Active on client payment modal</p>
+              </div>
             </div>
           </div>
         </div>

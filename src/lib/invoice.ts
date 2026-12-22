@@ -18,7 +18,7 @@ export interface PrintInvoiceOptions {
   paymentDetails?: StudioPaymentDetails;
   usdToPhpRate?: number;
   paymentKind?: 'deposit' | 'final';
-  targetChannel?: 'paypal' | 'gcash' | 'bank' | 'all';
+  targetChannel?: 'paypal' | 'gcash' | 'bank' | 'wise' | 'all';
 }
 
 /**

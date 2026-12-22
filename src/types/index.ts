@@ -18,6 +18,8 @@ export interface StudioPaymentDetails {
   bankAccountNumber: string;
   bankAccountName: string;
   mayaQrImageUrl?: string;
+  wiseTag?: string;
+  wiseQrImageUrl?: string;
   instructionsNote?: string;
 }
 
