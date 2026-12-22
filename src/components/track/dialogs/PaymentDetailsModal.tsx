@@ -53,7 +53,7 @@ export function PaymentDetailsModal({
     };
   }, [studioSettings?.paymentDetails, propPaymentDetails]);
 
-  const [activeChannel, setActiveChannel] = useState<'paypal' | 'gcash' | 'bank'>(initialChannel);
+  const [activeChannel, setActiveChannel] = useState<'paypal' | 'gcash' | 'bank' | 'wise'>(initialChannel);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [currencyMode, setCurrencyMode] = useState<Currency>(order.currency ?? 'USD');
   const [isProcessingQr, setIsProcessingQr] = useState(false);
@@ -375,7 +375,7 @@ export function PaymentDetailsModal({
             </div>
 
             {/* Payment Channel Selector Tabs */}
-            <div className="grid grid-cols-3 gap-1.5 rounded-2xl border border-line bg-canvas p-1 text-xs">
+            <div className="grid grid-cols-2 gap-1.5 rounded-2xl border border-line bg-canvas p-1 text-xs sm:grid-cols-4">
               <button
                 type="button"
                 onClick={() => setActiveChannel('paypal')}
@@ -416,6 +416,20 @@ export function PaymentDetailsModal({
               >
                 <Building2 className="size-3.5" />
                 <span>Maya E-Wallet</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveChannel('wise')}
+                className={cn(
+                  'flex items-center justify-center gap-1.5 rounded-xl py-2 font-semibold transition',
+                  activeChannel === 'wise'
+                    ? 'bg-[#163300] text-[#9fe870] shadow-xs'
+                    : 'text-ink-soft hover:bg-cream hover:text-ink',
+                )}
+              >
+                <QrCode className="size-3.5" />
+                <span>Wise</span>
               </button>
             </div>
 
@@ -722,6 +736,60 @@ export function PaymentDetailsModal({
                     <li>Include order memo: <strong className="text-ink">#{displayOrderCode}</strong></li>
                     <li>Screenshot your transfer confirmation and upload below.</li>
                   </ol>
+                </div>
+              </div>
+            )}
+
+            {/* CHANNEL 4: WISE */}
+            {activeChannel === 'wise' && (
+              <div className="space-y-3.5 rounded-2xl border border-[#163300]/20 bg-[#163300]/5 p-4 text-xs text-ink">
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold text-[#163300] uppercase tracking-wide text-[10px]">
+                    Wise Transfer (International / PHP)
+                  </span>
+                  <span className="text-[11px] font-bold text-ink">
+                    {currencyMode === 'USD' ? `$${amountUsd.toFixed(2)} USD` : `₱${amountPhp.toLocaleString()} PHP`}
+                  </span>
+                </div>
+
+                {/* Wise QR Image */}
+                <div className="flex flex-col items-center gap-2 rounded-2xl border border-line bg-[#161a14] p-3">
+                  <img
+                    src={activePaymentDetails.wiseQrImageUrl || '/brand/wise-qr.jpg'}
+                    alt="Wise QR code for @mhelricbitangcolb"
+                    className="max-h-64 w-auto rounded-xl object-contain"
+                  />
+                  <a
+                    href={activePaymentDetails.wiseQrImageUrl || '/brand/wise-qr.jpg'}
+                    download="wise-qr.jpg"
+                    className="inline-flex items-center gap-1 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-semibold text-white transition hover:bg-white/20"
+                  >
+                    Save QR to Photos
+                  </a>
+                </div>
+
+                <div className="rounded-xl border border-line bg-paper p-3 text-[11px] space-y-1.5 shadow-2xs">
+                  <div className="flex justify-between text-ink-mute">
+                    <span>Generated Invoice ID:</span>
+                    <span className="font-mono font-bold text-ink">{invoiceNumber}</span>
+                  </div>
+                  <div className="flex items-center justify-between text-ink-mute">
+                    <span>Wise Tag:</span>
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono font-bold text-ink select-all">
+                        {activePaymentDetails.wiseTag || '@mhelricbitangcolb'}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          copyToClipboard(activePaymentDetails.wiseTag || '@mhelricbitangcolb', 'wise-tag')
+                        }
+                        className="text-xs font-semibold text-coral hover:underline"
+                      >
+                        {copiedKey === 'wise-tag' ? 'Copied' : 'Copy'}
+                      </button>
+                    </div>
+                  </div>
                 </div>
               </div>
             )}

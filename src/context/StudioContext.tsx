@@ -87,6 +87,8 @@ export const DEFAULT_PAYMENT_DETAILS: StudioPaymentDetails = {
   bankAccountNumber: '09455121351',
   bankAccountName: 'Mhelric Banaag',
   mayaQrImageUrl: '/brand/maya-qr.jpg',
+  wiseTag: '@mhelricbitangcolb',
+  wiseQrImageUrl: '/brand/wise-qr.jpg',
   instructionsNote: 'Please include your Commission Code in the payment note/memo for instant verification.',
 };
 
