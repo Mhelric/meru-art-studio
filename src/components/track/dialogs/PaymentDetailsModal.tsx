@@ -47,9 +47,16 @@ export function PaymentDetailsModal({
     const live = studioSettings?.paymentDetails ?? propPaymentDetails ?? DEFAULT_PAYMENT_DETAILS;
     const localQrOverride =
       typeof window !== 'undefined' ? localStorage.getItem('meru_gcash_qr_override') : null;
+    const isLegacyBpi = !live.bankName || /BPI/i.test(live.bankName) || live.bankAccountNumber === '9425-0182-44';
     return {
       ...live,
       gcashQrImageUrl: live.gcashQrImageUrl || localQrOverride || '/brand/gcash-qr.png',
+      bankName: isLegacyBpi ? 'Maya E-Wallet' : live.bankName,
+      bankAccountNumber: isLegacyBpi ? '09455121351' : live.bankAccountNumber,
+      bankAccountName: live.bankAccountName || 'Mhelric Banaag',
+      mayaQrImageUrl: live.mayaQrImageUrl || '/brand/maya-qr.jpg',
+      wiseTag: live.wiseTag || '@mhelricbitangcolb',
+      wiseQrImageUrl: live.wiseQrImageUrl || '/brand/wise-qr.jpg',
     };
   }, [studioSettings?.paymentDetails, propPaymentDetails]);
 

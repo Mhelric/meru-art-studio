@@ -455,19 +455,30 @@ export function TierModal() {
                           }
                         }}
                         title="Tap to view examples"
-                        className={cn(
-                          'group relative shrink-0 overflow-hidden rounded-xl border border-line bg-cream',
-                          tierId === 'fullbody' ? 'h-24 w-20 sm:h-28 sm:w-24' : 'size-20 sm:size-22',
-                        )}
+                        className="group relative h-24 w-20 shrink-0 overflow-hidden rounded-xl border border-line bg-cream sm:h-28 sm:w-24"
                       >
-                        <ArtImage
-                          slug={preview.slug}
-                          alt={tier.label}
-                          size="sm"
-                          keepAspect={false}
-                          className="size-full"
-                          imgClassName={cn('size-full object-cover transition-transform group-hover:scale-105', preview.pos)}
-                        />
+                        {tierId === 'halfbody' ? (
+                          <img
+                            src="/brand/halfbody-preview.jpg"
+                            alt={tier.label}
+                            className="size-full object-cover object-top transition-transform group-hover:scale-105"
+                          />
+                        ) : tierId === 'chibi' ? (
+                          <img
+                            src="/brand/chibi-preview.jpg"
+                            alt={tier.label}
+                            className="size-full object-cover object-center transition-transform group-hover:scale-105"
+                          />
+                        ) : (
+                          <ArtImage
+                            slug={preview.slug}
+                            alt={tier.label}
+                            size="sm"
+                            keepAspect={false}
+                            className="size-full"
+                            imgClassName={cn('size-full object-cover transition-transform group-hover:scale-105', preview.pos)}
+                          />
+                        )}
                       </button>
 
                       <div className="min-w-0 flex-1 sm:hidden">
