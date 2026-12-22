@@ -40,7 +40,7 @@ const SPLASH_KEY = 'meru_splash_seen';
 
 function TabLoadingFallback() {
   return (
-    <div className="flex min-h-[50vh] items-center justify-center pt-28">
+    <div className="flex min-h-[50vh] items-center justify-center pt-20 sm:pt-22">
       <div className="flex flex-col items-center gap-3">
         <div className="size-7 animate-spin rounded-full border-2 border-ink border-t-transparent" />
         <span className="font-display text-xs font-medium text-ink-mute">Loading...</span>
@@ -112,7 +112,7 @@ export default function App() {
                 )}
 
                 {activeTab === 'rules' && (
-                  <div className="pt-28 sm:pt-32">
+                  <div className="pt-20 sm:pt-22">
                     <SectionHeading
                       eyebrow="Rules"
                       title="What I can & won’t draw"
