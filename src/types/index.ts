@@ -17,6 +17,7 @@ export interface StudioPaymentDetails {
   bankName: string;
   bankAccountNumber: string;
   bankAccountName: string;
+  mayaQrImageUrl?: string;
   instructionsNote?: string;
 }
 
