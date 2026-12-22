@@ -164,6 +164,7 @@ export function OrderTracker() {
 
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [orderFilter, setOrderFilter] = useState<'all' | 'active' | 'past'>('all');
+  const [orderQuery, setOrderQuery] = useState('');
 
   const activeOrders = useMemo(
     () => submittedOrders.filter((o) => o.stage !== 'completed' && o.stage !== 'declined' && o.stage !== 'cancelled'),
@@ -174,10 +175,18 @@ export function OrderTracker() {
     [submittedOrders],
   );
   const displayedOrders = useMemo(() => {
-    if (orderFilter === 'active') return activeOrders;
-    if (orderFilter === 'past') return pastOrders;
-    return submittedOrders;
-  }, [orderFilter, activeOrders, pastOrders, submittedOrders]);
+    const base = orderFilter === 'active' ? activeOrders : orderFilter === 'past' ? pastOrders : submittedOrders;
+    const q = orderQuery.trim().toLowerCase();
+    if (!q) return base;
+    return base.filter((o) => {
+      const code = (o.orderCode || o.id.slice(0, 8)).toLowerCase();
+      const char = (o.characterName || '').toLowerCase();
+      const client = getClientDisplayName(o).toLowerCase();
+      const tierLabel = getTier(o.tier).label.toLowerCase();
+      const stage = o.stage.replace(/_/g, ' ').toLowerCase();
+      return code.includes(q) || char.includes(q) || client.includes(q) || tierLabel.includes(q) || stage.includes(q);
+    });
+  }, [orderFilter, orderQuery, activeOrders, pastOrders, submittedOrders]);
 
   // Phase 6D: Realtime WebSocket Subscription for active commission
   useCommissionRealtime(order?.id, user?.id);
@@ -437,85 +446,127 @@ export function OrderTracker() {
           />
         </div>
 
-        {/* Order Selector + New Request CTA */}
-        <div className="mb-6 flex flex-col gap-2.5 sm:items-end">
-          {submittedOrders.length > 1 && (
-            <div className="inline-flex rounded-full border border-line bg-canvas p-1 text-xs">
-              <button
-                type="button"
-                onClick={() => setOrderFilter('all')}
-                className={cn(
-                  'rounded-full px-3 py-1 font-medium transition',
-                  orderFilter === 'all' ? 'bg-ink text-white shadow-xs' : 'text-ink-mute hover:text-ink',
-                )}
-              >
-                All ({submittedOrders.length})
-              </button>
-              <button
-                type="button"
-                onClick={() => setOrderFilter('active')}
-                className={cn(
-                  'rounded-full px-3 py-1 font-medium transition',
-                  orderFilter === 'active' ? 'bg-ink text-white shadow-xs' : 'text-ink-mute hover:text-ink',
-                )}
-              >
-                Active ({activeOrders.length})
-              </button>
-              <button
-                type="button"
-                onClick={() => setOrderFilter('past')}
-                className={cn(
-                  'rounded-full px-3 py-1 font-medium transition',
-                  orderFilter === 'past' ? 'bg-ink text-white shadow-xs' : 'text-ink-mute hover:text-ink',
-                )}
-              >
-                Past & Delivered ({pastOrders.length})
-              </button>
-            </div>
-          )}
-
-          <div className="flex flex-wrap items-center gap-2">
-            {displayedOrders.map((o) => {
-              const active = o.id === order.id;
-              const code = o.orderCode || o.id.slice(0, 8).toUpperCase();
-              return (
+        {/* Order Selector + Search + New Request CTA */}
+        <div className="mb-4 flex w-full flex-col gap-2.5 lg:max-w-xl lg:items-end">
+          <div className="flex w-full flex-wrap items-center justify-between gap-2 lg:justify-end">
+            {submittedOrders.length > 1 && (
+              <div className="inline-flex rounded-full border border-line bg-canvas p-1 text-xs">
                 <button
-                  key={o.id}
                   type="button"
-                  onClick={() => setActiveOrderId(o.id)}
+                  onClick={() => setOrderFilter('all')}
                   className={cn(
-                    'flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-medium transition-all',
-                    active
-                      ? 'bg-ink text-white shadow-xs'
-                      : 'border border-line bg-paper text-ink-soft hover:border-ink/30 hover:text-ink',
+                    'rounded-full px-3 py-1 font-medium transition',
+                    orderFilter === 'all' ? 'bg-ink text-white shadow-xs' : 'text-ink-mute hover:text-ink',
                   )}
                 >
-                  <span
-                    className={cn(
-                      'size-2 rounded-full',
-                      o.stage === 'completed'
-                        ? 'bg-teal'
-                        : o.stage === 'declined' || o.stage === 'cancelled'
-                          ? 'bg-ink-mute'
-                          : o.stage === 'awaiting_deposit' || o.stage === 'sketch_approval'
-                            ? 'bg-coral'
-                            : 'bg-mustard',
-                    )}
-                  />
-                  <span>#{code} · {getTier(o.tier).label}</span>
-                  {o.characterName && (
-                    <span className="opacity-70 max-w-[85px] truncate">({o.characterName})</span>
-                  )}
+                  All ({submittedOrders.length})
                 </button>
-              );
-            })}
+                <button
+                  type="button"
+                  onClick={() => setOrderFilter('active')}
+                  className={cn(
+                    'rounded-full px-3 py-1 font-medium transition',
+                    orderFilter === 'active' ? 'bg-ink text-white shadow-xs' : 'text-ink-mute hover:text-ink',
+                  )}
+                >
+                  Active ({activeOrders.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setOrderFilter('past')}
+                  className={cn(
+                    'rounded-full px-3 py-1 font-medium transition',
+                    orderFilter === 'past' ? 'bg-ink text-white shadow-xs' : 'text-ink-mute hover:text-ink',
+                  )}
+                >
+                  Past ({pastOrders.length})
+                </button>
+              </div>
+            )}
+
             <button
               type="button"
               onClick={() => openDrawer({ step: 1 })}
-              className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-ink/35 bg-canvas px-3.5 py-1.5 text-xs font-medium text-ink transition hover:border-ink hover:bg-cream"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-dashed border-ink/35 bg-canvas px-3.5 py-1.5 text-xs font-medium text-ink transition hover:border-ink hover:bg-cream"
             >
               <Sparkles className="size-3.5 text-coral" /> + New Quote
             </button>
+          </div>
+
+          {submittedOrders.length > 2 && (
+            <div className="relative w-full lg:max-w-xs">
+              <input
+                type="search"
+                value={orderQuery}
+                onChange={(e) => setOrderQuery(e.target.value)}
+                placeholder="Find by #code, character, client..."
+                aria-label="Filter orders"
+                className="w-full rounded-full border border-line bg-paper px-3.5 py-1.5 text-xs text-ink placeholder:text-ink-mute focus:border-ink/40 focus:outline-none"
+              />
+              {orderQuery && (
+                <button
+                  type="button"
+                  onClick={() => setOrderQuery('')}
+                  aria-label="Clear search"
+                  className="absolute top-1/2 right-2.5 -translate-y-1/2 text-ink-mute hover:text-ink"
+                >
+                  <X className="size-3.5" />
+                </button>
+              )}
+            </div>
+          )}
+
+          <div className="-mx-1 flex w-full items-center gap-2 overflow-x-auto px-1 pb-1 lg:flex-wrap lg:justify-end lg:overflow-visible">
+            {displayedOrders.length === 0 ? (
+              <div className="flex items-center gap-2 rounded-full border border-line bg-canvas px-3.5 py-1.5 text-xs text-ink-mute">
+                <span>No matching orders</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOrderFilter('all');
+                    setOrderQuery('');
+                  }}
+                  className="font-semibold text-coral hover:underline"
+                >
+                  Reset
+                </button>
+              </div>
+            ) : (
+              displayedOrders.map((o) => {
+                const active = o.id === order.id;
+                const code = o.orderCode || o.id.slice(0, 8).toUpperCase();
+                return (
+                  <button
+                    key={o.id}
+                    type="button"
+                    onClick={() => setActiveOrderId(o.id)}
+                    className={cn(
+                      'flex shrink-0 items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-medium whitespace-nowrap transition-all',
+                      active
+                        ? 'bg-ink text-white shadow-xs'
+                        : 'border border-line bg-paper text-ink-soft hover:border-ink/30 hover:text-ink',
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        'size-2 shrink-0 rounded-full',
+                        o.stage === 'completed'
+                          ? 'bg-teal'
+                          : o.stage === 'declined' || o.stage === 'cancelled'
+                            ? 'bg-ink-mute'
+                            : o.stage === 'awaiting_deposit' || o.stage === 'sketch_approval'
+                              ? 'bg-coral'
+                              : 'bg-mustard',
+                      )}
+                    />
+                    <span>#{code} · {getTier(o.tier).label}</span>
+                    {o.characterName && (
+                      <span className="max-w-[90px] truncate opacity-70">({o.characterName})</span>
+                    )}
+                  </button>
+                );
+              })
+            )}
           </div>
         </div>
       </div>
