@@ -33,7 +33,11 @@ export function NavBar() {
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
 
-  const navItems = NAV.filter((item) => item.id !== 'admin' || isArtistAdmin);
+  const navItems = NAV.filter((item) => {
+    if (item.id === 'admin') return isArtistAdmin;
+    if (item.id === 'track') return !isArtistAdmin;
+    return true;
+  });
 
   // Hide the header while reading downwards, bring it back smoothly on upward scroll
   useMotionValueEvent(scrollY, 'change', (y) => {

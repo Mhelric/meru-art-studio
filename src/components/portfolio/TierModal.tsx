@@ -40,15 +40,15 @@ import type { ReferenceFile, SubmittedOrder, TierId } from '@/types';
 const TIER_PREVIEW: Record<TierId, { slug: string; pos: string }> = {
   headshot: { slug: 'deku-inktober', pos: 'object-[50%_42%]' },
   halfbody: { slug: 'velimer-dnd', pos: 'object-[50%_20%]' },
-  fullbody: { slug: 'kitsunegem', pos: 'object-[50%_18%]' },
+  fullbody: { slug: 'momo-ayase', pos: 'object-[50%_12%]' },
   chibi: { slug: 'chibi-universe', pos: 'object-center' },
   graphics: { slug: 'thumb-gacha-gems', pos: 'object-center' },
 };
 
-const STEPS: { id: DrawerStep; label: string }[] = [
-  { id: 1, label: '1. Style & Price' },
-  { id: 2, label: '2. Brief & Refs' },
-  { id: 3, label: '3. Review & Submit' },
+const STEPS: { id: DrawerStep; label: string; shortLabel: string }[] = [
+  { id: 1, label: 'Style & Price', shortLabel: 'Style' },
+  { id: 2, label: 'Brief & Refs', shortLabel: 'Brief' },
+  { id: 3, label: 'Review & Submit', shortLabel: 'Review' },
 ];
 
 /**
@@ -301,7 +301,7 @@ export function TierModal() {
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
           onClick={closeDrawer}
-          className="fixed inset-0 z-[85] flex items-center justify-center bg-ink/55 p-3 backdrop-blur-sm sm:p-6"
+          className="fixed inset-0 z-[85] flex items-center justify-center bg-ink/55 p-0 backdrop-blur-sm sm:p-6"
         >
           <motion.div
             ref={drawerRef}
@@ -312,20 +312,24 @@ export function TierModal() {
             exit={{ opacity: 0, scale: 0.95, y: 14 }}
             transition={SPRING_SHEET}
             onClick={(e) => e.stopPropagation()}
-            className="flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-3xl border border-line bg-paper shadow-[0_30px_80px_-24px_oklch(0.15_0.05_286/0.5)] sm:max-w-xl md:max-w-2xl lg:max-w-3xl"
+            className="flex h-[100dvh] w-full max-w-none flex-col overflow-hidden rounded-none border-0 bg-paper shadow-[0_30px_80px_-24px_oklch(0.15_0.05_286/0.5)] sm:h-auto sm:max-h-[92dvh] sm:max-w-xl sm:rounded-3xl sm:border sm:border-line md:max-w-2xl lg:max-w-3xl"
           >
             {/* Header: Title + Currency Switcher + Close */}
-            <div className="flex items-center justify-between gap-2 px-4 pt-3.5 pb-2.5 sm:px-5 sm:pt-4">
-              <div className="flex items-center gap-2">
-                <h2 className="font-display text-xl font-semibold text-ink sm:text-2xl">
+            <div className="flex items-center justify-between gap-2 border-b border-line px-3.5 py-3 sm:px-5 sm:py-3.5">
+              <div className="flex min-w-0 items-center gap-2">
+                <h2 className="whitespace-nowrap font-display text-base font-semibold text-ink sm:text-2xl">
                   {justSubmitted ? 'Request Received!' : 'Commission Request'}
                 </h2>
-                {!justSubmitted && <StudioStatusBadge size="sm" />}
+                {!justSubmitted && (
+                  <span className="hidden sm:inline-flex">
+                    <StudioStatusBadge size="sm" />
+                  </span>
+                )}
               </div>
 
-              <div className="flex items-center gap-1.5">
+              <div className="flex shrink-0 items-center gap-1.5">
                 {!justSubmitted && (
-                  <div className="inline-flex rounded-xl border border-line bg-canvas p-0.5 text-xs font-semibold">
+                  <div className="inline-flex rounded-xl border border-line bg-canvas p-0.5 text-[11px] font-semibold sm:text-xs">
                     {(['USD', 'PHP'] as const).map((c) => (
                       <motion.button
                         key={c}
@@ -334,7 +338,7 @@ export function TierModal() {
                         transition={SPRING_TACTILE}
                         onClick={() => updateDraft({ currency: c })}
                         className={cn(
-                          'relative rounded-lg px-2.5 py-1 whitespace-nowrap transition-colors',
+                          'relative rounded-lg px-2 py-1 whitespace-nowrap transition-colors sm:px-2.5',
                           currency === c ? 'text-white' : 'text-ink-mute hover:text-ink',
                         )}
                       >
@@ -364,62 +368,19 @@ export function TierModal() {
               </div>
             </div>
 
-            {/* 3-Step Progress Bar */}
-            {!justSubmitted && (
-              <div className="grid grid-cols-3 gap-1.5 border-y border-line bg-canvas/80 px-4 py-2 sm:px-5">
-                {STEPS.map((s) => {
-                  const active = drawerStep === s.id;
-                  const done = drawerStep > s.id;
-                  return (
-                    <motion.button
-                      key={s.id}
-                      type="button"
-                      whileTap={TAP_DETENT}
-                      transition={SPRING_TACTILE}
-                      onClick={() => {
-                        if (s.id < drawerStep || (s.id === 2 && drawerStep === 1)) {
-                          setDrawerStep(s.id);
-                        } else if (s.id === 3) {
-                          advanceFromStep2();
-                        }
-                      }}
-                      className={cn(
-                        'relative flex items-center justify-center gap-1 rounded-xl py-1.5 text-[11px] font-semibold whitespace-nowrap transition-colors sm:text-xs',
-                        active
-                          ? 'text-white'
-                          : done
-                            ? 'bg-teal-soft text-teal'
-                            : 'border border-line bg-paper text-ink-mute',
-                      )}
-                    >
-                      {active && (
-                        <motion.span
-                          layoutId="drawer-step-pill"
-                          transition={SPRING_INDICATOR}
-                          className="absolute inset-0 rounded-xl bg-ink shadow-2xs"
-                        />
-                      )}
-                      {done && <Check className="relative size-3 shrink-0" strokeWidth={3} />}
-                      <span className="relative">{s.label}</span>
-                    </motion.button>
-                  );
-                })}
+            {/* Compact Studio Closed Notice at very top */}
+            {statusInfo.isClosed && !justSubmitted && (
+              <div className="flex items-start gap-2 border-b border-coral/25 bg-coral-soft px-3.5 py-2 text-[11px] leading-snug sm:px-5 sm:text-xs">
+                <span className="mt-1 size-1.5 shrink-0 rounded-full bg-coral" />
+                <p className="text-ink-soft">
+                  <strong className="font-semibold text-coral">Studio Closed:</strong>{' '}
+                  New submissions are paused, but your draft stays safely saved here.
+                </p>
               </div>
             )}
 
             {/* Step Body */}
-            <div data-lenis-prevent className="smooth-scrollbar flex-1 overflow-y-auto overflow-x-hidden px-4 py-3.5 sm:px-5 sm:py-4">
-              {statusInfo.isClosed && !justSubmitted && (
-                <div className="mb-4 rounded-2xl border border-coral/30 bg-coral-soft p-3.5 text-xs text-coral">
-                  <div className="flex items-center gap-2 font-semibold">
-                    <span className="size-2 rounded-full bg-coral" />
-                    <span>Studio Closed for New Commissions</span>
-                  </div>
-                  <p className="mt-1 text-ink-soft">
-                    Meru Art Studio is currently closed for new commission requests. Submissions are temporarily paused, but your brief details will remain safely saved in this form.
-                  </p>
-                </div>
-              )}
+            <div data-lenis-prevent className="smooth-scrollbar flex-1 overflow-y-auto overflow-x-hidden px-3.5 py-3.5 sm:px-5 sm:py-4">
               <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={justSubmitted ? 'success' : `step-${drawerStep}`}
@@ -483,32 +444,47 @@ export function TierModal() {
                   </div>
 
                   {/* Selected Tier Summary + Character Counter */}
-                  <div className="flex items-center gap-3 rounded-2xl border border-line bg-canvas/70 p-2.5 sm:p-3">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (sampleIds.length > 0) {
-                          closeDrawer();
-                          openLightbox(sampleIds, 0);
-                        }
-                      }}
-                      title="Tap to view examples"
-                      className="group relative size-14 shrink-0 overflow-hidden rounded-xl border border-line bg-cream sm:size-16"
-                    >
-                      <ArtImage
-                        slug={preview.slug}
-                        alt={tier.label}
-                        size="sm"
-                        keepAspect={false}
-                        className="size-full"
-                        imgClassName={cn('size-full object-cover transition-transform group-hover:scale-105', preview.pos)}
-                      />
-                    </button>
+                  <div className="flex flex-col gap-3 rounded-2xl border border-line bg-canvas/70 p-3 sm:flex-row sm:items-start sm:gap-3.5 sm:p-3.5">
+                    <div className="flex items-start gap-3 sm:contents">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (sampleIds.length > 0) {
+                            closeDrawer();
+                            openLightbox(sampleIds, 0);
+                          }
+                        }}
+                        title="Tap to view examples"
+                        className={cn(
+                          'group relative shrink-0 overflow-hidden rounded-xl border border-line bg-cream',
+                          tierId === 'fullbody' ? 'h-24 w-20 sm:h-28 sm:w-24' : 'size-20 sm:size-22',
+                        )}
+                      >
+                        <ArtImage
+                          slug={preview.slug}
+                          alt={tier.label}
+                          size="sm"
+                          keepAspect={false}
+                          className="size-full"
+                          imgClassName={cn('size-full object-cover transition-transform group-hover:scale-105', preview.pos)}
+                        />
+                      </button>
+
+                      <div className="min-w-0 flex-1 sm:hidden">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <h3 className="font-display text-lg leading-tight font-semibold text-ink">{tier.label}</h3>
+                          <span className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${accent.soft} ${accent.text}`}>
+                            {tier.category}
+                          </span>
+                        </div>
+                        <p className="mt-1 text-xs leading-relaxed text-ink-soft">{tier.description}</p>
+                      </div>
+                    </div>
 
                     <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-1.5">
-                          <h3 className="font-display text-lg leading-none font-semibold text-ink sm:text-xl">{tier.label}</h3>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="hidden items-center gap-1.5 sm:flex">
+                          <h3 className="font-display text-xl leading-none font-semibold text-ink">{tier.label}</h3>
                           <span className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${accent.soft} ${accent.text}`}>
                             {tier.category}
                           </span>
@@ -526,7 +502,7 @@ export function TierModal() {
                           >
                             <Minus className="size-3" />
                           </motion.button>
-                          <span className="font-semibold text-ink">
+                          <span className="font-semibold text-ink whitespace-nowrap">
                             <RollingNumber value={draft.characterCount} /> char
                           </span>
                           <motion.button
@@ -542,8 +518,8 @@ export function TierModal() {
                         </div>
                       </div>
 
-                      <p className="mt-1 line-clamp-1 text-xs text-ink-soft">{tier.description}</p>
-                      <div className="mt-1.5 flex flex-wrap gap-1">
+                      <p className="mt-1.5 hidden text-xs leading-relaxed text-ink-soft sm:block">{tier.description}</p>
+                      <div className="mt-2 flex flex-wrap gap-1.5">
                         {tier.includes.map((inc) => {
                           const label =
                             inc.toLowerCase() === '1 character' && draft.characterCount > 1
@@ -552,9 +528,9 @@ export function TierModal() {
                           return (
                             <span
                               key={inc}
-                              className="inline-flex items-center gap-1 rounded-md bg-paper px-1.5 py-0.5 text-[10px] font-medium text-ink-soft ring-1 ring-line"
+                              className="inline-flex items-center gap-1 rounded-md bg-paper px-2 py-0.5 text-[11px] font-medium text-ink-soft ring-1 ring-line"
                             >
-                              <Check className="size-2.5 text-teal" strokeWidth={3} />
+                              <Check className="size-2.5 shrink-0 text-teal" strokeWidth={3} />
                               {label}
                             </span>
                           );
@@ -701,12 +677,12 @@ export function TierModal() {
 
                   {/* Reference Image Uploader with Drag & Drop */}
                   <div>
-                    <div className="mb-1.5 flex items-center justify-between">
+                    <div className="mb-1.5 flex items-center justify-between gap-2">
                       <span className="text-xs font-medium text-ink">
-                        Character Reference Sheets <span className="text-coral">* (min 1 required)</span>
+                        Character Reference Sheets <span className="text-coral">*</span>
                       </span>
-                      <span className={cn('text-[11px] font-medium', draft.references.length < 1 ? 'text-coral' : 'text-teal')}>
-                        {draft.references.length}/5 attached {draft.references.length < 1 ? '(1 required)' : '✓ Ready'}
+                      <span className={cn('shrink-0 whitespace-nowrap text-[11px] font-medium', draft.references.length < 1 ? 'text-coral' : 'text-teal')}>
+                        {draft.references.length}/5 attached · {draft.references.length < 1 ? 'min 1' : '✓ Ready'}
                       </span>
                     </div>
 
@@ -824,15 +800,15 @@ export function TierModal() {
                       </button>
                     </div>
 
-                    <div className="flex items-center justify-between border-t border-line/60 pt-2 text-[11px]">
-                      <span className="text-ink-mute">Want to review full terms first?</span>
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line/60 pt-2.5 text-[11px]">
+                      <span className="whitespace-nowrap text-ink-mute">Review full terms first?</span>
                       <button
                         type="button"
                         onClick={() => setIsTosModalOpen(true)}
-                        className="inline-flex items-center gap-1 font-semibold text-coral hover:text-ink transition-colors"
+                        className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap font-semibold text-coral transition-colors hover:text-ink"
                       >
-                        <FileText className="size-3" />
-                        <span>View Studio TOS Screen</span>
+                        <FileText className="size-3 shrink-0" />
+                        <span>View Studio TOS</span>
                       </button>
                     </div>
                   </div>
@@ -893,7 +869,7 @@ export function TierModal() {
                       <p className="font-medium text-ink">
                         {draft.characterName ? `${draft.characterName}: ` : 'Brief: '}
                       </p>
-                      <p className="mt-0.5 line-clamp-2">{draft.poseAndVibe}</p>
+                      <p className="mt-0.5 whitespace-pre-wrap break-words">{draft.poseAndVibe}</p>
                     </div>
                   </div>
 
@@ -995,9 +971,65 @@ export function TierModal() {
               </AnimatePresence>
             </div>
 
-            {/* Sticky Footer */}
+            {/* Sticky Footer with compact step timeline */}
             {!justSubmitted && (
-              <div className="border-t border-line bg-canvas px-4 py-3 sm:px-5 sm:py-3.5">
+              <div className="border-t border-line bg-canvas px-4 pt-2.5 pb-3 sm:px-5 sm:pt-3 sm:pb-3.5">
+                {/* Compact Step Timeline */}
+                <div className="mb-2.5 flex items-center gap-1.5">
+                  {STEPS.map((s, idx) => {
+                    const active = drawerStep === s.id;
+                    const done = drawerStep > s.id;
+                    return (
+                      <div key={s.id} className={cn('flex items-center gap-1.5', idx < STEPS.length - 1 && 'flex-1')}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (s.id < drawerStep || (s.id === 2 && drawerStep === 1)) {
+                              setDrawerStep(s.id);
+                            } else if (s.id === 3) {
+                              advanceFromStep2();
+                            }
+                          }}
+                          className="group flex shrink-0 items-center gap-1.5 text-[11px] font-semibold transition-colors"
+                          aria-current={active ? 'step' : undefined}
+                        >
+                          <span
+                            className={cn(
+                              'grid size-4.5 place-items-center rounded-full text-[10px] font-bold transition-colors',
+                              active
+                                ? 'bg-ink text-white ring-2 ring-ink/15'
+                                : done
+                                  ? 'bg-teal text-white'
+                                  : 'border border-line bg-paper text-ink-mute group-hover:border-ink/40 group-hover:text-ink',
+                            )}
+                          >
+                            {done ? <Check className="size-2.5" strokeWidth={3} /> : s.id}
+                          </span>
+                          <span
+                            className={cn(
+                              'whitespace-nowrap',
+                              active ? 'text-ink' : done ? 'text-teal' : 'text-ink-mute group-hover:text-ink',
+                            )}
+                          >
+                            <span className="sm:hidden">{s.shortLabel}</span>
+                            <span className="hidden sm:inline">{s.label}</span>
+                          </span>
+                        </button>
+
+                        {idx < STEPS.length - 1 && (
+                          <span
+                            aria-hidden
+                            className={cn(
+                              'h-[2px] flex-1 rounded-full transition-colors',
+                              drawerStep > s.id ? 'bg-teal' : 'bg-line',
+                            )}
+                          />
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+
                 <div className="mb-2.5 flex items-center justify-between">
                   <div>
                     <span className="text-[11px] text-ink-mute">

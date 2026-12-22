@@ -1,6 +1,7 @@
-import { CheckCircle2, XCircle, Clock, ExternalLink, AlertTriangle } from 'lucide-react';
+import { useState } from 'react';
+import { CheckCircle2, XCircle, Clock, ExternalLink, AlertTriangle, LayoutGrid, List, Rows3 } from 'lucide-react';
 import type { SubmittedOrder } from '@/types';
-import { getTier, formatUsd, ACCENT_CLASSES, TIER_ACCENT, getClientDisplayName } from '@/lib/utils';
+import { getTier, formatUsd, ACCENT_CLASSES, TIER_ACCENT, getClientDisplayName, cn } from '@/lib/utils';
 import { getActiveCancellationRequest } from '@/lib/orderCancellation';
 
 interface IncomingBriefsTabProps {
@@ -14,6 +15,8 @@ export function IncomingBriefsTab({
   onAcceptBrief,
   onOpenDeclineModal,
 }: IncomingBriefsTabProps) {
+  const [viewMode, setViewMode] = useState<'grid' | 'list' | 'rows'>('grid');
+
   if (orders.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center rounded-3xl border border-line bg-paper/60 p-12 text-center">
@@ -30,18 +33,98 @@ export function IncomingBriefsTab({
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <div>
-          <h3 className="font-display text-lg font-bold text-ink">
-            Pending Client Briefs ({orders.length})
-          </h3>
-          <p className="text-xs text-ink-soft">
-            Review incoming briefs, agree on scope, and accept to lock in the client’s deposit gate.
-          </p>
+      <div className="flex flex-wrap items-center justify-end gap-3">
+        <div className="inline-flex shrink-0 items-center gap-0.5 rounded-2xl border border-line bg-paper p-1">
+          <button
+            type="button"
+            onClick={() => setViewMode('grid')}
+            title="Grid view"
+            aria-label="Grid view"
+            className={cn(
+              'grid size-7 place-items-center rounded-xl transition',
+              viewMode === 'grid' ? 'bg-ink text-white' : 'text-ink-mute hover:bg-cream hover:text-ink',
+            )}
+          >
+            <LayoutGrid className="size-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setViewMode('list')}
+            title="List view"
+            aria-label="List view"
+            className={cn(
+              'grid size-7 place-items-center rounded-xl transition',
+              viewMode === 'list' ? 'bg-ink text-white' : 'text-ink-mute hover:bg-cream hover:text-ink',
+            )}
+          >
+            <List className="size-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setViewMode('rows')}
+            title="Compact rows view"
+            aria-label="Compact rows view"
+            className={cn(
+              'grid size-7 place-items-center rounded-xl transition',
+              viewMode === 'rows' ? 'bg-ink text-white' : 'text-ink-mute hover:bg-cream hover:text-ink',
+            )}
+          >
+            <Rows3 className="size-3.5" />
+          </button>
         </div>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      {viewMode === 'rows' ? (
+        <div className="overflow-hidden rounded-2xl border border-line bg-paper">
+          <div className="divide-y divide-line/60">
+            {orders.map((order) => {
+              const tier = getTier(order.tier);
+              return (
+                <div
+                  key={order.id}
+                  className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-xs transition hover:bg-cream/40"
+                >
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <span className="font-mono text-[11px] font-semibold text-ink-mute">
+                      #{order.orderCode || order.id.slice(0, 8)}
+                    </span>
+                    <span className="shrink-0 rounded-full bg-mustard px-2 py-0.5 text-[10px] font-bold text-ink uppercase">
+                      Pending
+                    </span>
+                    <span className="truncate font-semibold text-ink">
+                      {getClientDisplayName(order)}
+                    </span>
+                    <span className="hidden truncate text-ink-mute sm:inline">
+                      · {tier.label} × {order.characterCount}
+                      {order.characterName ? ` (${order.characterName})` : ''}
+                    </span>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-2">
+                    <span className="font-display text-sm font-bold text-ink">
+                      {formatUsd(order.totalUsd)}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => onAcceptBrief(order.id)}
+                      className="rounded-lg bg-teal px-2.5 py-1 text-[11px] font-bold text-white transition hover:bg-ink"
+                    >
+                      Accept
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onOpenDeclineModal(order)}
+                      className="rounded-lg border border-coral/40 bg-coral-soft px-2.5 py-1 text-[11px] font-bold text-coral transition hover:bg-coral hover:text-white"
+                    >
+                      Decline
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      ) : (
+      <div className={cn('grid gap-4', viewMode === 'grid' ? 'md:grid-cols-2' : 'grid-cols-1')}>
         {orders.map((order) => {
           const tier = getTier(order.tier);
           const accent = ACCENT_CLASSES[TIER_ACCENT[order.tier]];
@@ -202,6 +285,7 @@ export function IncomingBriefsTab({
           );
         })}
       </div>
+      )}
     </div>
   );
 }

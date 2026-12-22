@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { useStudio } from '@/context/StudioContext';
+import { cn } from '@/lib/utils';
 import { useAdminRealtime } from '@/lib/realtime';
 import { AdminNav, type AdminSubTab, type PipelineSection, type SettingsSection } from './AdminNav';
 import { useSegmentedAdminOrders } from './useSegmentedAdminOrders';
@@ -50,6 +51,7 @@ export function AdminDashboard() {
 
   const [pipelineSection, setPipelineSection] = useState<PipelineSection>('details');
   const [settingsSection, setSettingsSection] = useState<SettingsSection>('availability');
+  const [navCollapsed, setNavCollapsed] = useState(false);
 
   // Listen for direct subtab switch requests (e.g., from NotificationBell)
   useEffect(() => {
@@ -136,24 +138,21 @@ export function AdminDashboard() {
   };
 
   return (
-    <section className="pt-20 pb-20 sm:pt-22 lg:pb-14">
-      {/* Header Overview */}
-      <div className="mb-6">
-        <p className="eyebrow text-coral mb-1 text-[11px] sm:text-xs">Studio Backoffice</p>
-        <h1 className="font-display text-2xl font-semibold tracking-tight text-ink sm:text-[36px] sm:leading-[1.1]">
-          Artist Admin Dashboard
-        </h1>
-        <p className="mt-1 text-xs sm:text-sm text-ink-soft max-w-2xl leading-relaxed">
-          Manage commission pipeline, incoming client briefs, payment verification gates, live storefront rates, and order archiving.
-        </p>
-      </div>
-
-      {/* Main Responsive Grid Layout */}
-      <div className="lg:grid lg:grid-cols-[200px_1fr] lg:gap-8 xl:grid-cols-[220px_1fr] items-start w-full min-w-0">
-        {/* Desktop Left Sticky Sidebar */}
-        <aside className="hidden lg:block lg:sticky lg:top-28">
+    <section
+      className={cn(
+        'pt-20 sm:pt-22 transition-[padding] duration-200',
+        activeSubTab === 'inbox' || activeSubTab === 'settings' ? 'pb-20 lg:pb-0' : 'pb-20 lg:pb-14',
+        navCollapsed ? 'lg:pl-14 xl:pl-0' : 'lg:pl-44 xl:pl-0',
+      )}
+    >
+      {/* Main Layout */}
+      <div className="w-full min-w-0">
+        {/* Desktop Fixed Left-Edge Collapsible Rail (like SocialDock on other tabs) */}
+        <aside className="hidden lg:block fixed left-3 top-1/2 -translate-y-1/2 z-30">
           <AdminNav
             mode="sidebar"
+            collapsed={navCollapsed}
+            onToggleCollapse={() => setNavCollapsed((c) => !c)}
             activeSubTab={activeSubTab}
             onChangeSubTab={handleSubTabChange}
             activePipelineSection={pipelineSection}

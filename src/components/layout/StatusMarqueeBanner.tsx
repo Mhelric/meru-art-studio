@@ -13,14 +13,15 @@ export function StatusMarqueeBanner() {
 
   let message: string;
   let action: string;
+  const customNote = studioSettings.statusNote?.trim();
   if (statusInfo.isOpen) {
-    message = `Commissions are open — ${studioSettings.maxSlots} slots this round.`;
+    message = customNote || `Commissions are open — ${studioSettings.maxSlots} slots this round.`;
     action = 'Request a commission';
   } else if (statusInfo.isWaitlist) {
-    message = `Waitlist only right now. Next opening: ${STUDIO_AVAILABILITY.nextOpenWindow}.`;
+    message = customNote || `Waitlist only right now. Next opening: ${STUDIO_AVAILABILITY.nextOpenWindow}.`;
     action = 'See availability';
   } else {
-    message = 'Commissions are closed while I finish the current queue.';
+    message = customNote || 'Commissions are closed while I finish the current queue.';
     action = 'See availability';
   }
 

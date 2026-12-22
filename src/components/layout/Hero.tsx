@@ -126,7 +126,7 @@ export function Hero() {
 
           {/* Primary tactile CTAs */}
           <Reveal immediate delay={0.22}>
-            <div className="mt-5 flex w-full max-w-md flex-col gap-2.5 sm:mt-7 sm:gap-3">
+            <div className="mx-auto mt-5 flex w-full max-w-md flex-col gap-2.5 sm:mt-7 sm:gap-3 lg:mx-0">
               <motion.button
                 type="button"
                 whileTap={TAP_DETENT}

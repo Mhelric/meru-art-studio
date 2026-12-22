@@ -31,6 +31,7 @@ export interface StudioSettingsState {
     commercial: number;
   };
   blockedRanges: BlockedRange[];
+  statusNote?: string;
   paymentDetails?: StudioPaymentDetails;
 }
 

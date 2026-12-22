@@ -1,4 +1,5 @@
 import { useState, useMemo, useRef, useEffect, type FormEvent, type ChangeEvent, type KeyboardEvent } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   MessageSquare,
   Search,
@@ -8,9 +9,9 @@ import {
   Lock,
   Layers,
   User,
-  Users,
   Eye,
   Archive,
+  X,
 } from 'lucide-react';
 import { useStudio } from '@/context/StudioContext';
 import { cn, getTier, formatShortDate, formatMoney } from '@/lib/utils';
@@ -205,13 +206,14 @@ export function InboxTab({
     openLightbox,
   } = useStudio();
 
-  const [viewMode, setViewMode] = useState<InboxViewMode>('clients');
+  const [viewMode] = useState<InboxViewMode>('clients');
   const [filter, setFilter] = useState<InboxFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [mobileShowThread, setMobileShowThread] = useState(false);
   const [messageText, setMessageText] = useState('');
   const [isUploading, setIsUploading] = useState(false);
   const [selectedClientKey, setSelectedClientKey] = useState<string | null>(null);
+  const [expandedClientKeys, setExpandedClientKeys] = useState<Set<string>>(new Set());
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const messageFeedRef = useRef<HTMLDivElement | null>(null);
@@ -221,43 +223,19 @@ export function InboxTab({
     return groupOrdersByClient(orders, unreadCounts);
   }, [orders, unreadCounts]);
 
-  // If activeOrderId belongs to a client, keep that client selected
-  useEffect(() => {
-    if (activeOrderId) {
-      const owner = groupedClients.find((c) =>
-        c.orders.some((o) => o.id === activeOrderId),
-      );
-      if (owner && owner.clientKey !== selectedClientKey) {
-        setSelectedClientKey(owner.clientKey);
-      }
-    }
-  }, [activeOrderId, groupedClients, selectedClientKey]);
-
-  // Active client selection
+  // Active client selection (explicit click required — don't auto-open a chat on mount)
   const selectedClient = useMemo(() => {
-    if (selectedClientKey) {
-      const found = groupedClients.find((c) => c.clientKey === selectedClientKey);
-      if (found) return found;
-    }
-    if (activeOrderId) {
-      const owner = groupedClients.find((c) =>
-        c.orders.some((o) => o.id === activeOrderId),
-      );
-      if (owner) return owner;
-    }
-    return groupedClients[0] ?? null;
-  }, [selectedClientKey, activeOrderId, groupedClients]);
+    if (!selectedClientKey) return null;
+    return groupedClients.find((c) => c.clientKey === selectedClientKey) ?? null;
+  }, [selectedClientKey, groupedClients]);
 
   // Active commission selection
   const selectedOrder = useMemo<SubmittedOrder | null>(() => {
-    if (selectedClient) {
-      const matchInClient = selectedClient.orders.find((o) => o.id === activeOrderId);
-      if (matchInClient) return matchInClient;
-      // Default to client's latest order
-      return selectedClient.latestOrder ?? selectedClient.orders[0] ?? null;
-    }
-    return orders.find((o) => o.id === activeOrderId) ?? orders[0] ?? null;
-  }, [selectedClient, activeOrderId, orders]);
+    if (!selectedClient) return null;
+    const matchInClient = selectedClient.orders.find((o) => o.id === activeOrderId);
+    if (matchInClient) return matchInClient;
+    return selectedClient.latestOrder ?? selectedClient.orders[0] ?? null;
+  }, [selectedClient, activeOrderId]);
 
   // Filter clients
   const filteredClients = useMemo(() => {
@@ -332,17 +310,6 @@ export function InboxTab({
     }
   }, [selectedOrder?.id, selectedOrder?.messages.length, mobileShowThread]);
 
-  const handleSelectClient = (client: ClientGroup) => {
-    setSelectedClientKey(client.clientKey);
-    const primaryOrder =
-      client.activeOrders[0] ?? client.pendingOrders[0] ?? client.orders[0];
-    if (primaryOrder) {
-      setActiveOrderId(primaryOrder.id);
-      markCommissionRead(primaryOrder.id);
-    }
-    setMobileShowThread(true);
-  };
-
   const handleSelectOrder = (orderId: string) => {
     setActiveOrderId(orderId);
     markCommissionRead(orderId);
@@ -406,22 +373,10 @@ export function InboxTab({
       selectedOrder.stage === 'cancelled');
 
   return (
-    <div className="space-y-4">
-      {/* Tab Header */}
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-        <div>
-          <h3 className="font-display text-lg font-bold text-ink">
-            Admin Inbox & Client Conversations
-          </h3>
-          <p className="text-xs text-ink-soft">
-            Direct communication hub organized by client. Click any client to inspect all their current and historical commissions.
-          </p>
-        </div>
-      </div>
-
-      {/* Main Two-Pane Box */}
+    <div className="flex flex-col">
+      {/* Main Two-Pane Box auto-fitted to viewport */}
       <div className="overflow-hidden rounded-3xl border border-line bg-paper shadow-xs">
-        <div className="grid h-[680px] grid-cols-1 md:grid-cols-12 min-h-0 overflow-hidden">
+        <div className="grid h-[calc(100dvh-12.5rem)] min-h-[360px] grid-cols-1 overflow-hidden sm:h-[calc(100dvh-11.5rem)] md:grid-cols-12 lg:h-[calc(100dvh-7.75rem)]">
           {/* Left Pane: Client & Conversation Directory (5 cols) */}
           <div
             className={cn(
@@ -445,36 +400,6 @@ export function InboxTab({
                   }
                   className="w-full rounded-xl border border-line bg-canvas py-2 pr-3 pl-8 text-xs text-ink placeholder:text-ink-mute focus:border-ink focus:outline-none"
                 />
-              </div>
-
-              {/* View Mode Switcher: Clients vs All Orders */}
-              <div className="flex items-center rounded-xl bg-canvas p-0.5 border border-line text-xs font-semibold">
-                <button
-                  type="button"
-                  onClick={() => setViewMode('clients')}
-                  className={cn(
-                    'flex-1 rounded-lg py-1 px-2 text-center transition flex items-center justify-center gap-1.5 text-xs',
-                    viewMode === 'clients'
-                      ? 'bg-paper text-ink shadow-2xs font-bold'
-                      : 'text-ink-soft hover:text-ink',
-                  )}
-                >
-                  <Users className="size-3.5" />
-                  <span>By Client ({groupedClients.length})</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setViewMode('orders')}
-                  className={cn(
-                    'flex-1 rounded-lg py-1 px-2 text-center transition flex items-center justify-center gap-1.5 text-xs',
-                    viewMode === 'orders'
-                      ? 'bg-paper text-ink shadow-2xs font-bold'
-                      : 'text-ink-soft hover:text-ink',
-                  )}
-                >
-                  <Layers className="size-3.5" />
-                  <span>All Orders ({orders.length})</span>
-                </button>
               </div>
 
               {/* Filter Pills */}
@@ -509,89 +434,178 @@ export function InboxTab({
               data-lenis-prevent
               className="flex-1 min-h-0 overflow-y-auto divide-y divide-line/60"
             >
-              {viewMode === 'clients' ? (
-                /* Grouped by Client View */
-                filteredClients.length === 0 ? (
-                  <div className="p-8 text-center text-xs text-ink-mute">
-                    No clients match your filter.
-                  </div>
-                ) : (
-                  filteredClients.map((client) => {
-                    const isSelected = selectedClient?.clientKey === client.clientKey;
+              {filteredClients.length === 0 ? (
+                <div className="p-8 text-center text-xs text-ink-mute">
+                  No clients match your filter.
+                </div>
+              ) : (
+                [...filteredClients]
+                  .sort((a, b) => {
+                    const aActive = a.activeOrders.length > 0 ? 1 : 0;
+                    const bActive = b.activeOrders.length > 0 ? 1 : 0;
+                    if (aActive !== bActive) return bActive - aActive;
+                    return b.latestActivityAt - a.latestActivityAt;
+                  })
+                  .map((client) => {
+                    const isExpanded = expandedClientKeys.has(client.clientKey);
+                    const hasActive = client.activeOrders.length > 0;
+                    const sortedOrders = [...client.activeOrders, ...client.archivedOrders];
                     const previewText = client.latestMessage
                       ? client.latestMessage.body ||
                         (client.latestMessage.attachmentUrl ? '[Attachment]' : '')
                       : 'No messages yet';
 
                     return (
-                      <button
-                        key={client.clientKey}
-                        type="button"
-                        onClick={() => handleSelectClient(client)}
-                        className={cn(
-                          'w-full text-left p-3.5 transition flex items-start gap-3 relative',
-                          isSelected
-                            ? 'bg-cream/90 border-l-4 border-l-ink'
-                            : 'hover:bg-paper/70',
-                        )}
-                      >
-                        <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-ink/10 text-ink">
-                          <User className="size-4" />
-                        </span>
-
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center justify-between gap-1">
-                            <span className="truncate font-semibold text-xs text-ink">
-                              {client.clientName}
-                            </span>
-                            <span className="shrink-0 text-[10px] text-ink-mute">
-                              {client.latestActivityAt > 0
-                                ? formatShortDate(new Date(client.latestActivityAt).toISOString())
-                                : ''}
-                            </span>
-                          </div>
-
-                          <div className="flex items-center gap-1.5 mt-0.5 text-[10px] text-ink-soft">
-                            <span className="font-medium">
-                              {client.totalOrders} {client.totalOrders === 1 ? 'order' : 'orders'}
-                            </span>
-                            {client.activeOrders.length > 0 && (
-                              <>
-                                <span className="text-ink-mute">·</span>
-                                <span className="font-semibold text-teal">
-                                  {client.activeOrders.length} active
-                                </span>
-                              </>
+                      <div key={client.clientKey} className="bg-transparent">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setExpandedClientKeys((prev) => {
+                              const next = new Set(prev);
+                              if (next.has(client.clientKey)) next.delete(client.clientKey);
+                              else next.add(client.clientKey);
+                              return next;
+                            });
+                          }}
+                          className={cn(
+                            'w-full text-left p-3.5 transition flex items-start gap-3 relative',
+                            isExpanded
+                              ? 'bg-cream/60'
+                              : 'hover:bg-paper/70',
+                          )}
+                        >
+                          <span className="relative grid size-9 shrink-0 place-items-center rounded-xl bg-ink/10 text-ink">
+                            <User className="size-4" />
+                            {hasActive && (
+                              <span
+                                title="Has active order(s)"
+                                className="absolute -top-0.5 -right-0.5 size-2.5 rounded-full bg-teal ring-2 ring-paper"
+                              />
                             )}
-                            {client.archivedOrders.length > 0 && (
-                              <>
-                                <span className="text-ink-mute">·</span>
-                                <span className="text-ink-mute">
-                                  {client.archivedOrders.length} past
-                                </span>
-                              </>
-                            )}
-                          </div>
-
-                          <p className="mt-1 truncate text-xs text-ink-mute">
-                            {client.latestMessage &&
-                              client.latestMessage.senderRole === 'artist' && (
-                                <span className="font-semibold text-coral">You: </span>
-                              )}
-                            {previewText}
-                          </p>
-                        </div>
-
-                        {client.unreadCount > 0 && (
-                          <span className="shrink-0 rounded-md bg-coral px-1.5 py-0.5 text-[10px] font-bold text-white">
-                            {client.unreadCount}
                           </span>
-                        )}
-                      </button>
+
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center justify-between gap-1">
+                              <span className="truncate font-semibold text-xs text-ink">
+                                {client.clientName}
+                              </span>
+                              <div className="flex shrink-0 items-center gap-1.5">
+                                {client.unreadCount > 0 && (
+                                  <span className="rounded-md bg-coral px-1.5 py-0.5 text-[10px] font-bold text-white leading-none">
+                                    {client.unreadCount}
+                                  </span>
+                                )}
+                                <span className="text-[10px] text-ink-mute">
+                                  {isExpanded ? '▲' : '▼'}
+                                </span>
+                              </div>
+                            </div>
+
+                            <div className="flex items-center gap-1.5 mt-0.5 text-[10px] text-ink-soft">
+                              <span className="font-medium">
+                                {client.totalOrders} {client.totalOrders === 1 ? 'order' : 'orders'}
+                              </span>
+                              {client.activeOrders.length > 0 && (
+                                <>
+                                  <span className="text-ink-mute">·</span>
+                                  <span className="font-semibold text-teal">
+                                    {client.activeOrders.length} active
+                                  </span>
+                                </>
+                              )}
+                              {client.archivedOrders.length > 0 && (
+                                <>
+                                  <span className="text-ink-mute">·</span>
+                                  <span className="text-ink-mute">
+                                    {client.archivedOrders.length} past
+                                  </span>
+                                </>
+                              )}
+                            </div>
+
+                            <p className="mt-1 truncate text-xs text-ink-mute">
+                              {client.latestMessage &&
+                                client.latestMessage.senderRole === 'artist' && (
+                                  <span className="font-semibold text-coral">You: </span>
+                                )}
+                              {previewText}
+                            </p>
+                          </div>
+                        </button>
+
+                        <AnimatePresence initial={false}>
+                          {isExpanded && (
+                            <motion.div
+                              key="orders"
+                              initial={{ height: 0, opacity: 0 }}
+                              animate={{ height: 'auto', opacity: 1 }}
+                              exit={{ height: 0, opacity: 0 }}
+                              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                              className="overflow-hidden bg-cream/60"
+                            >
+                              <div className="ml-7 space-y-1.5 border-l-2 border-line/80 pb-3 pl-3 pr-3 pt-1">
+                                {sortedOrders.map((order) => {
+                                  const isCurrent =
+                                    selectedClient?.clientKey === client.clientKey &&
+                                    selectedOrder?.id === order.id;
+                                  const orderUnread = unreadCounts[order.id] ?? 0;
+
+                                  return (
+                                    <button
+                                      key={order.id}
+                                      type="button"
+                                      onClick={() => {
+                                        setSelectedClientKey(client.clientKey);
+                                        setActiveOrderId(order.id);
+                                        setMobileShowThread(true);
+                                      }}
+                                      className={cn(
+                                        'flex w-full flex-col gap-1 rounded-xl border px-3 py-2 text-left text-xs transition',
+                                        isCurrent
+                                          ? 'border-ink bg-paper text-ink shadow-xs ring-1 ring-ink/15'
+                                          : 'border-line/80 bg-paper/90 text-ink-soft hover:border-ink/30 hover:bg-paper hover:text-ink',
+                                      )}
+                                    >
+                                      <div className="flex items-center justify-between gap-2">
+                                        <span className="truncate font-display text-[12px] font-bold text-ink">
+                                          {order.characterName || getTier(order.tier).label}
+                                        </span>
+                                        {orderUnread > 0 && (
+                                          <span className="grid size-4 shrink-0 place-items-center rounded-md bg-coral text-[9px] font-bold text-white">
+                                            {orderUnread}
+                                          </span>
+                                        )}
+                                      </div>
+                                      <div className="flex items-center justify-between gap-2">
+                                        <div className="flex items-center gap-1.5">
+                                          <span
+                                            className={cn(
+                                              'rounded-md px-1.5 py-0.5 text-[9px] font-semibold capitalize border',
+                                              getStageBadgeStyle(order.stage),
+                                            )}
+                                          >
+                                            {getStageLabel(order.stage)}
+                                          </span>
+                                          <span className="text-[10px] font-semibold text-ink font-mono">
+                                            {formatMoney(order.totalUsd, order.currency)}
+                                          </span>
+                                        </div>
+                                        <span className="font-mono text-[9px] text-ink-mute">
+                                          #{order.orderCode || order.id.slice(0, 8)}
+                                        </span>
+                                      </div>
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+                      </div>
                     );
                   })
-                )
-              ) : (
+              )}
+              {false && (
                 /* Flat All Orders View */
                 filteredOrders.length === 0 ? (
                   <div className="p-8 text-center text-xs text-ink-mute">
@@ -708,74 +722,22 @@ export function InboxTab({
                       </p>
                     </div>
                   </div>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedClientKey(null);
+                      setMobileShowThread(false);
+                    }}
+                    title="Close chat"
+                    aria-label="Close chat"
+                    className="grid size-8 shrink-0 place-items-center rounded-full border border-line bg-canvas text-ink-mute transition hover:border-ink/40 hover:bg-cream hover:text-ink"
+                  >
+                    <X className="size-4" />
+                  </button>
                 </div>
 
-                {/* 2. Client Orders Strip (Current & Past Commissions Switcher) */}
-                <div className="shrink-0 border-b border-line bg-canvas/70 px-3.5 py-2">
-                  <div className="flex items-center justify-between gap-2 mb-1.5">
-                    <div className="flex items-center gap-1.5 text-[11px] font-semibold text-ink-soft">
-                      <Layers className="size-3 text-ink-mute" />
-                      <span>Commissions from this client ({selectedClient.orders.length})</span>
-                    </div>
-                    <span className="text-[10px] text-ink-mute">
-                      Click a tab to view that order's chat
-                    </span>
-                  </div>
-
-                  <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
-                    {selectedClient.orders.map((order) => {
-                      const isCurrent = order.id === selectedOrder.id;
-                      const orderUnread = unreadCounts[order.id] ?? 0;
-
-                      return (
-                        <button
-                          key={order.id}
-                          type="button"
-                          onClick={() => handleSelectOrder(order.id)}
-                          className={cn(
-                            'group relative flex items-center gap-2 rounded-xl px-3 py-1.5 text-xs transition shrink-0 border text-left',
-                            isCurrent
-                              ? 'bg-paper border-ink text-ink shadow-xs ring-1 ring-ink/20 font-bold'
-                              : 'bg-paper/70 border-line text-ink-soft hover:bg-paper hover:text-ink',
-                          )}
-                        >
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-1.5">
-                              <span className="font-mono text-[10px] font-semibold text-ink">
-                                #{order.orderCode || order.id.slice(0, 8)}
-                              </span>
-                              <span className="text-[10px] text-ink-mute">·</span>
-                              <span className="text-[11px] font-medium text-ink truncate max-w-[110px]">
-                                {order.characterName || getTier(order.tier).label}
-                              </span>
-                            </div>
-                            <div className="flex items-center gap-1.5 mt-0.5">
-                              <span
-                                className={cn(
-                                  'rounded-md px-1.5 py-0.2 text-[9px] font-semibold capitalize border',
-                                  getStageBadgeStyle(order.stage),
-                                )}
-                              >
-                                {getStageLabel(order.stage)}
-                              </span>
-                              <span className="text-[9px] text-ink-mute font-mono">
-                                {formatMoney(order.totalUsd, order.currency)}
-                              </span>
-                            </div>
-                          </div>
-
-                          {orderUnread > 0 && (
-                            <span className="grid size-4 shrink-0 place-items-center rounded-md bg-coral text-[9px] font-bold text-white">
-                              {orderUnread}
-                            </span>
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* 3. Active Order Sub-Bar */}
+                {/* 2. Active Order Sub-Bar */}
                 <div className="shrink-0 flex items-center justify-between border-b border-line/70 bg-paper px-4 py-2 text-xs">
                   <div className="flex items-center gap-2 min-w-0">
                     <span className="font-bold text-ink truncate">
@@ -799,7 +761,7 @@ export function InboxTab({
                             ? onOpenArchive(selectedOrder.id)
                             : onOpenPipeline(selectedOrder.id)
                         }
-                        className="inline-flex items-center gap-1 rounded-full border border-line bg-canvas px-2.5 py-1 text-[11px] font-semibold text-ink transition hover:border-ink hover:bg-paper"
+                        className="hidden items-center gap-1 rounded-full border border-line bg-canvas px-2.5 py-1 text-[11px] font-semibold text-ink transition hover:border-ink hover:bg-paper sm:inline-flex"
                         title="View complete dossier in Archive tab"
                       >
                         <Archive className="size-3 text-ink-soft" />

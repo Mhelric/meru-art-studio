@@ -131,9 +131,9 @@ export function AvailabilityCalendar() {
 
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Active Queue Cards */}
-        <div className="order-2 space-y-3.5 lg:order-1 lg:col-span-5">
+        <div className="order-2 space-y-2 lg:order-1 lg:col-span-5">
           <div className="flex items-center justify-between px-1">
-            <h3 className="font-display text-xl font-semibold text-ink">
+            <h3 className="font-display text-lg font-semibold text-ink sm:text-xl">
               Active queue ({queueSlots.length}/{maxSlots})
             </h3>
             <span className="text-xs text-ink-mute">Live</span>
@@ -143,17 +143,17 @@ export function AvailabilityCalendar() {
             const tier = getTier(slot.tier);
             const accent = ACCENT_CLASSES[slot.accent];
             return (
-              <Reveal key={slot.id} delay={i * 0.05} className="card p-4">
+              <Reveal key={slot.id} delay={i * 0.05} className="card p-2.5 sm:p-3">
                 <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-2.5">
-                    <span className="grid size-8 place-items-center rounded-xl bg-ink font-display text-xs font-bold tabular-nums text-white">
+                  <div className="flex items-center gap-2">
+                    <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-ink font-display text-[11px] font-bold tabular-nums text-white">
                       #{slot.slotNumber}
                     </span>
-                    <div>
-                      <p className="font-display text-base leading-tight font-semibold text-ink sm:text-lg">
+                    <div className="min-w-0">
+                      <p className="truncate font-display text-sm leading-tight font-semibold text-ink sm:text-base">
                         {tier.label} — <span className={accent.text}>{slot.stageLabel}</span>
                       </p>
-                      <p className="text-xs text-ink-mute">
+                      <p className="truncate text-[11px] text-ink-mute">
                         <span className="font-medium text-ink-soft">{slot.handleHint}</span> ·{' '}
                         {formatShortDate(slot.startDate)} – {formatShortDate(slot.estEndDate)}
                       </p>
@@ -186,22 +186,22 @@ export function AvailabilityCalendar() {
                   whileTap={TAP_DETENT}
                   transition={SPRING_TACTILE}
                   onClick={() => openDrawer({ step: 1, preferredDate: selectedDay ?? STUDIO_AVAILABILITY.nextOpenWindow })}
-                  className="tactile-card group flex w-full items-center justify-between gap-3 rounded-2xl border border-dashed border-teal/50 bg-teal-soft/40 p-4 text-left hover:border-teal hover:bg-teal-soft/75"
+                  className="tactile-card group flex w-full items-center justify-between gap-2.5 rounded-xl border border-dashed border-teal/50 bg-teal-soft/40 px-3 py-2 text-left hover:border-teal hover:bg-teal-soft/75 sm:py-2.5"
                 >
-                  <div className="flex items-center gap-3">
-                    <span className="grid size-8 place-items-center rounded-xl bg-teal text-xs font-bold tabular-nums text-white">
+                  <div className="flex items-center gap-2.5">
+                    <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-teal text-[11px] font-bold tabular-nums text-white">
                       #{slotNum}
                     </span>
                     <div>
-                      <p className="font-display text-base font-semibold text-ink sm:text-lg">
+                      <p className="font-display text-sm leading-tight font-semibold text-ink sm:text-[15px]">
                         Slot #{slotNum} · Open
                       </p>
-                      <p className="text-xs text-ink-soft">
+                      <p className="text-[11px] text-ink-soft">
                         Start window: {formatShortDate(selectedDay ?? STUDIO_AVAILABILITY.nextOpenWindow)}
                       </p>
                     </div>
                   </div>
-                  <span className="shrink-0 rounded-xl bg-ink px-3 py-1.5 text-xs font-bold text-white transition-colors group-hover:bg-coral">
+                  <span className="shrink-0 rounded-lg bg-ink px-2.5 py-1 text-[11px] font-bold text-white transition-colors group-hover:bg-coral">
                     Claim →
                   </span>
                 </motion.button>
@@ -209,18 +209,18 @@ export function AvailabilityCalendar() {
             );
           })}
 
-          <div className="rounded-2xl border border-line bg-cream/55 p-3.5 text-xs text-ink-soft">
+          <div className="rounded-xl border border-line bg-cream/55 px-3 py-2.5 text-[11px] text-ink-soft">
             <p className="flex items-center gap-1.5 font-semibold text-ink">
-              <UserCheck className="size-4 text-teal" /> Fair queue protection
+              <UserCheck className="size-3.5 text-teal" /> Fair queue protection
             </p>
-            <p className="mt-1 leading-relaxed">
+            <p className="mt-0.5 leading-snug">
               Submitting a brief enters <strong>Pending review</strong> first — slots are only held once I approve your brief.
             </p>
           </div>
         </div>
 
         {/* Interactive Calendar */}
-        <Reveal delay={0.08} className="card order-1 flex flex-col justify-between p-3.5 sm:p-5 lg:order-2 lg:col-span-7">
+        <Reveal delay={0.08} className="card order-1 flex flex-col justify-start gap-4 p-3.5 sm:p-5 lg:order-2 lg:col-span-7 lg:self-start">
           <div>
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div>
