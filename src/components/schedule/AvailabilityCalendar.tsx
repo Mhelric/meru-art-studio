@@ -86,7 +86,7 @@ export function AvailabilityCalendar() {
   };
 
   return (
-    <section className="pt-28 pb-2 sm:pt-32 sm:pb-10">
+    <section className="pt-20 pb-2 sm:pt-22 sm:pb-10">
       <Reveal className="mb-6 flex flex-col justify-between gap-3 sm:mb-8 sm:flex-row sm:items-end sm:gap-4">
         <div className="w-full text-center sm:text-left">
           <div className="flex justify-center sm:justify-start">

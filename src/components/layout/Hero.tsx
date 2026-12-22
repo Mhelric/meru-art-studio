@@ -48,21 +48,20 @@ export function Hero() {
   return (
     <section
       ref={heroRef}
-      className="relative flex min-h-[calc(100vh-4.5rem)] flex-col justify-center pt-[112px] pb-6 sm:pt-32 sm:pb-10 lg:pt-28 lg:pb-8"
+      className="relative flex flex-col justify-start pt-[92px] pb-6 sm:pt-[108px] sm:pb-10 lg:pt-[104px] lg:pb-8"
     >
-      <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
+      <div className="grid items-start gap-8 lg:grid-cols-12 lg:gap-12">
         {/* Left editorial column */}
-        <div className="min-w-0 lg:col-span-6">
+        <div className="min-w-0 lg:col-span-6 lg:pt-4">
           <Reveal immediate>
-            <div className="inline-flex items-center gap-2 rounded-xl border border-line bg-paper py-1.5 pr-3 pl-2 shadow-[0_1px_0_oklch(1_0_0/0.9)_inset,0_2px_0_oklch(0.244_0.066_286/0.04)] sm:gap-2.5 sm:py-2 sm:pr-3.5 sm:pl-2.5">
-              <img src="/brand/mark-192.png" alt="" className="size-6 rounded-lg border border-line object-cover sm:size-7" />
+            <div className="inline-flex items-center gap-2 rounded-xl border border-line bg-paper py-1.5 px-3 shadow-[0_1px_0_oklch(1_0_0/0.9)_inset,0_2px_0_oklch(0.244_0.066_286/0.04)] sm:gap-2.5 sm:py-2 sm:px-3.5">
               <span className="text-xs font-semibold text-ink sm:text-sm">I’m {ARTIST.nickname}</span>
               <StudioStatusBadge size="sm" />
             </div>
           </Reveal>
 
           <div className="mt-4 sm:mt-6">
-            <h1 className="font-display text-[32px] leading-[1.1] font-bold tracking-[-0.035em] text-ink sm:text-[46px] sm:leading-[1.06] lg:text-[54px] lg:leading-[1.04]">
+            <h1 className="font-display text-[clamp(1.75rem,5.2vw,3.375rem)] leading-[1.08] font-bold tracking-[-0.035em] text-ink sm:leading-[1.05]">
               <span className="block">I bring your characters</span>
               <span className="block">to life through</span>
               <span className="relative block h-[1.22em] overflow-hidden whitespace-nowrap">

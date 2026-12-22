@@ -203,7 +203,7 @@ export function OrderTracker() {
   // 1. Loading State
   if (isLoadingOrders) {
     return (
-      <section className="pt-32 pb-16">
+      <section className="pt-20 pb-16 sm:pt-22">
         <div className="mx-auto max-w-md text-center">
           <div className="mx-auto size-9 animate-spin rounded-full border-2 border-ink border-t-transparent" />
           <p className="mt-4 font-display text-sm font-medium text-ink">Loading your commissions...</p>
@@ -396,7 +396,7 @@ export function OrderTracker() {
   const cancellationStatus = useMemo(() => getActiveCancellationRequest(order), [order]);
 
   return (
-    <section className="pt-32 pb-8 sm:pt-32 sm:pb-12">
+    <section className="pt-20 pb-8 sm:pt-22 sm:pb-12">
       {/* Hidden file input for Receipt Gate */}
       <input
         ref={receiptInputRef}
@@ -1741,7 +1741,7 @@ export {
 
 function LoggedOutTrackView({ onSignIn }: { onSignIn: () => void }) {
   return (
-    <section className="pt-32 pb-4 sm:pt-36 sm:pb-16">
+    <section className="pt-20 pb-4 sm:pt-22 sm:pb-16">
       <div className="mx-auto max-w-xl text-center">
         <div className="mx-auto mb-5 grid size-16 place-items-center rounded-3xl border border-line bg-cream shadow-xs">
           <Lock className="size-8 text-coral" />
@@ -1768,7 +1768,7 @@ function LoggedOutTrackView({ onSignIn }: { onSignIn: () => void }) {
 
 function EmptyTrackView({ onOpenDrawer }: { onOpenDrawer: () => void }) {
   return (
-    <section className="pt-32 pb-4 sm:pt-36 sm:pb-16">
+    <section className="pt-20 pb-4 sm:pt-22 sm:pb-16">
       <div className="mx-auto max-w-xl text-center">
         <div className="mx-auto mb-5 grid size-16 place-items-center rounded-3xl border border-line bg-cream shadow-xs">
           <Sparkles className="size-8 text-coral" />

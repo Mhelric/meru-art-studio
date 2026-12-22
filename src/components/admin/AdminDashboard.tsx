@@ -136,7 +136,7 @@ export function AdminDashboard() {
   };
 
   return (
-    <section className="pt-24 pb-20 sm:pt-32 lg:pb-14">
+    <section className="pt-20 pb-20 sm:pt-22 lg:pb-14">
       {/* Header Overview */}
       <div className="mb-6">
         <p className="eyebrow text-coral mb-1 text-[11px] sm:text-xs">Studio Backoffice</p>
