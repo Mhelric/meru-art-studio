@@ -220,9 +220,9 @@ export function AvailabilityCalendar() {
         </div>
 
         {/* Interactive Calendar */}
-        <Reveal delay={0.08} className="card order-1 flex flex-col justify-between p-4 sm:p-6 lg:order-2 lg:col-span-7">
+        <Reveal delay={0.08} className="card order-1 flex flex-col justify-between p-3.5 sm:p-5 lg:order-2 lg:col-span-7">
           <div>
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div>
                 <p className="text-xs font-semibold text-coral">Interactive schedule</p>
                 <div className="relative overflow-hidden">
@@ -265,7 +265,7 @@ export function AvailabilityCalendar() {
               </div>
             </div>
 
-            <div className="mb-4 flex flex-wrap gap-2 text-[11px] font-semibold">
+            <div className="mb-2.5 flex flex-wrap gap-1.5 text-[11px] font-semibold sm:gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-lg bg-teal-soft px-2.5 py-1 text-teal">
                 <span className="size-2 rounded-full bg-teal" /> Open window
               </span>
@@ -296,7 +296,7 @@ export function AvailabilityCalendar() {
               >
                 {daysGrid.map((cell, idx) => {
                   if (!cell) {
-                    return <div key={`empty-${idx}`} className="aspect-square rounded-xl bg-transparent" />;
+                    return <div key={`empty-${idx}`} className="h-11 rounded-xl bg-transparent sm:h-12 lg:h-11" />;
                   }
 
                   const isSelected = selectedDay === cell.iso;
@@ -311,7 +311,7 @@ export function AvailabilityCalendar() {
                       transition={SPRING_TACTILE}
                       onClick={() => setSelectedDay(cell.iso)}
                       className={cn(
-                        'relative flex aspect-square flex-col items-center justify-between rounded-xl border p-1.5 text-xs transition-colors sm:p-2',
+                        'relative flex h-11 flex-col items-center justify-between rounded-xl border p-1 text-xs transition-colors sm:h-12 sm:p-1.5 lg:h-11',
                         hasBlocked
                           ? 'border-coral/30 bg-coral-soft/60 text-coral'
                           : cell.isOpenWindow

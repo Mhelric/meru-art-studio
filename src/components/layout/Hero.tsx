@@ -48,11 +48,11 @@ export function Hero() {
   return (
     <section
       ref={heroRef}
-      className="relative flex flex-col justify-start pt-[92px] pb-6 sm:pt-[108px] sm:pb-10 lg:pt-[104px] lg:pb-8"
+      className="relative flex flex-col justify-start pt-[96px] pb-6 sm:pt-[112px] sm:pb-10 lg:pt-[108px] lg:pb-8"
     >
       <div className="grid items-start gap-8 lg:grid-cols-12 lg:gap-12">
         {/* Left editorial column */}
-        <div className="min-w-0 lg:col-span-6 lg:pt-4">
+        <div className="min-w-0 lg:col-span-6 lg:pt-12">
           <Reveal immediate>
             <div className="inline-flex items-center gap-2 rounded-xl border border-line bg-paper py-1.5 px-3 shadow-[0_1px_0_oklch(1_0_0/0.9)_inset,0_2px_0_oklch(0.244_0.066_286/0.04)] sm:gap-2.5 sm:py-2 sm:px-3.5">
               <span className="text-xs font-semibold text-ink sm:text-sm">I’m {ARTIST.nickname}</span>

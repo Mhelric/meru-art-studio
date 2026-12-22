@@ -10,7 +10,9 @@ import type { TabId } from '@/types';
 
 export function Footer() {
   const [privacyOpen, setPrivacyOpen] = useState(false);
-  const { setActiveTab, openDrawer, isArtistAdmin } = useStudio();
+  const { activeTab, setActiveTab, openDrawer, isArtistAdmin } = useStudio();
+
+  if (activeTab === 'admin') return null;
 
   const go = (id: TabId) => {
     setActiveTab(id);
@@ -20,8 +22,8 @@ export function Footer() {
   return (
     <>
       <footer className="mt-16 border-t border-line bg-paper px-4 pt-12 pb-28 sm:mt-24 sm:pl-20 lg:px-20 lg:pb-12">
-        <div className="mx-auto grid max-w-6xl gap-10 sm:grid-cols-[1.4fr_1fr_1fr]">
-          <div className="max-w-sm">
+        <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-[1.4fr_1fr_1fr] sm:gap-10">
+          <div className="col-span-2 max-w-sm sm:col-span-1">
             <div className="flex items-center gap-2.5">
               <img src="/favicon.svg" alt="" className="size-10" />
               <p className="font-display text-xl font-bold tracking-tight text-ink">{ARTIST.name}</p>

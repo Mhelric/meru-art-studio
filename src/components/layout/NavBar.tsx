@@ -12,11 +12,11 @@ import type { TabId } from '@/types';
 
 /** Plain-language destinations. Same names are used in the footer & mobile tab bar. */
 export const NAV: { id: TabId; label: string; icon: LucideIcon; hint: string }[] = [
+  { id: 'admin', label: 'Studio admin', icon: Sliders, hint: 'Manage the studio' },
   { id: 'portfolio', label: 'Gallery & prices', icon: Images, hint: 'See finished art and what each style costs' },
   { id: 'rules', label: 'Rules', icon: ScrollText, hint: 'What I draw, payment and refunds' },
   { id: 'schedule', label: 'Availability', icon: CalendarDays, hint: 'Open slots and the current queue' },
   { id: 'track', label: 'My orders', icon: PackageSearch, hint: 'Follow your commission and chat with me' },
-  { id: 'admin', label: 'Studio admin', icon: Sliders, hint: 'Manage the studio' },
 ];
 
 const SHORT: Record<TabId, string> = {
